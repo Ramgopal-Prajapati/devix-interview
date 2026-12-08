@@ -1,0 +1,97 @@
+{% extends 'mainadmin/admin_base.html' %}
+{% block title %}Add Question - DeviX Control{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px;">
+  <div style="margin-bottom: 2rem;">
+    <a href="{% url 'mainadmin_questions' %}" class="btn btn-outline btn-sm" style="margin-bottom: 0.5rem;">
+      <i class="fa-solid fa-arrow-left"></i> Back to Questions
+    </a>
+    <h1 style="font-size: 2rem; font-weight: 800; margin-top: 0.25rem;">Create New Interview Question</h1>
+    <p style="color: var(--text-muted); font-size: 0.92rem;">Add a new validated question to the adaptive question bank repository.</p>
+  </div>
+
+  <div class="card" style="padding: 2.5rem;">
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Interview Section</label>
+          <select name="section_type" class="form-control" required>
+            <option value="hr">HR and Introduction</option>
+            <option value="technical" selected>Selected Technical Skills</option>
+            <option value="role_specific">Job-Role-Specific Knowledge</option>
+            <option value="projects">Projects & Practical Experience</option>
+            <option value="behavioral">General Knowledge & Behavioral</option>
+            <option value="practical">Practical Technical / Job-Task</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Associated Job Role (Optional)</label>
+          <select name="job_role" class="form-control">
+            <option value="">General / All Roles</option>
+            {% for r in roles %}
+              <option value="{{ r.id }}">{{ r.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Difficulty Level</label>
+          <select name="difficulty" class="form-control">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate" selected>Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Question Type</label>
+          <select name="question_type" class="form-control">
+            <option value="spoken" selected>Spoken Response</option>
+            <option value="coding">Live Coding Task</option>
+            <option value="practical_task">Practical Scenario / Spreadsheet Task</option>
+            <option value="short_answer">Short Answer</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Associated Skills</label>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; max-height: 140px; overflow-y: auto; background: var(--bg-secondary); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+          {% for s in skills %}
+            <label style="font-size: 0.82rem; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 0.35rem; margin-right: 0.75rem;">
+              <input type="checkbox" name="skills" value="{{ s.id }}"> {{ s.name }}
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Question Text</label>
+        <textarea name="question_text" class="form-control" rows="3" placeholder="Enter clear, precise question prompt for the candidate..." required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Starter Code / Template (Optional for Coding Tasks)</label>
+        <textarea name="starter_code" class="form-control" rows="3" style="font-family: monospace;" placeholder="def function_name(): ..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Expected Reference Answer / Model Concepts</label>
+        <textarea name="expected_answer" class="form-control" rows="4" placeholder="Detail the core principles, keywords, and criteria expected in a high-scoring answer..." required></textarea>
+      </div>
+
+      <div style="margin-top: 2rem;">
+        <button type="submit" class="btn btn-primary btn-lg">
+          <i class="fa-solid fa-plus"></i> Save Question to Bank
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

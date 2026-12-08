@@ -1,0 +1,108 @@
+{% extends 'mainadmin/admin_base.html' %}
+{% block title %}Edit Demo Interview - DeviX Control{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+  <div>
+    <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 0.25rem;">Edit Demo Interview</h1>
+    <p style="color: var(--text-muted); font-size: 0.92rem;">Update video URL, takeaways, metadata, and publication status.</p>
+  </div>
+  <a href="{% url 'mainadmin_demo_interviews' %}" class="btn btn-outline btn-sm">
+    <i class="fa-solid fa-arrow-left"></i> Back to Demo Interviews
+  </a>
+</div>
+
+<div class="card" style="max-width: 860px; margin: 0 auto; padding: 2rem;">
+  <form method="post">
+    {% csrf_token %}
+
+    <div class="form-group" style="margin-bottom: 1.25rem;">
+      <label class="form-label" style="font-size: 0.88rem; font-weight: 600;">Interview Title *</label>
+      <input type="text" name="title" value="{{ demo.title }}" class="form-control" required>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 1.25rem;">
+      <label class="form-label" style="font-size: 0.88rem; font-weight: 600;">YouTube Video Link / URL *</label>
+      <input type="text" name="youtube_url" value="{{ demo.youtube_url }}" class="form-control" required>
+    </div>
+
+    <div class="grid-2" style="gap: 1.25rem; margin-bottom: 1.25rem;">
+      <div class="form-group">
+        <label class="form-label" style="font-size: 0.88rem; font-weight: 600;">Job Role</label>
+        <select name="role" class="form-control">
+          <option value="">-- Custom / None --</option>
+          {% for r in roles %}
+            <option value="{{ r.id }}" {% if demo.role_id == r.id %}selected{% endif %}>{{ r.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="font-size: 0.88rem; font-weight: 600;">Custom Role Label</label>
+        <input type="text" name="role_name" value="{{ demo.role_name }}" class="form-control">
+      </div>
+    </div>
+
+    <div class="grid-2" style="gap: 1.25rem; margin-bottom: 1.25rem;">
+      <div class="form-group">
+        <label class="form-label" style="font-size: 0.88rem; font-weight: 600;">Difficulty</label>
+        <select name="difficulty" class="form-control">
+          <option value="Beginner" {% if demo.difficulty == 'Beginner' %}selected{% endif %}>Beginner</option>
+          <option value="Intermediate" {% if demo.difficulty == 'Intermediate' %}selected{% endif %}>Intermediate</option>
+          <option value="Advanced" {% if demo.difficulty == 'Advanced' %}selected{% endif %}>Advanced</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="font-size: 0.88rem; font-weight: 600;">Duration (Minutes)</label>
+        <input type="number" name="duration_minutes" value="{{ demo.duration_minutes }}" class="form-control" min="1">
+      </div>
+    </div>
+
+    <div class="grid-2" style="gap: 1.25rem; margin-bottom: 1.25rem;">
+      <div class="form-group">
+        <label class="form-label" style="font-size: 0.88rem; font-weight: 600;">Candidate Level</label>
+        <input type="text" name="candidate_level" value="{{ demo.candidate_level }}" class="form-control">
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="font-size: 0.88rem; font-weight: 600;">Company Context</label>
+        <input type="text" name="company_context" value="{{ demo.company_context }}" class="form-control">
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 1.25rem;">
+      <label class="form-label" style="font-size: 0.88rem; font-weight: 600;">Interviewer Name</label>
+      <input type="text" name="interviewer_name" value="{{ demo.interviewer_name }}" class="form-control">
+    </div>
+
+    <div class="form-group" style="margin-bottom: 1.25rem;">
+      <label class="form-label" style="font-size: 0.88rem; font-weight: 600;">Description</label>
+      <textarea name="description" class="form-control" rows="4">{{ demo.description }}</textarea>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 1.25rem;">
+      <label class="form-label" style="font-size: 0.88rem; font-weight: 600;">Key Takeaways (1 per line)</label>
+      <textarea name="key_takeaways" class="form-control" rows="4">{{ takeaways_text }}</textarea>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 1.25rem;">
+      <label class="form-label" style="font-size: 0.88rem; font-weight: 600;">Questions Asked (1 per line)</label>
+      <textarea name="sample_questions" class="form-control" rows="4">{{ questions_text }}</textarea>
+    </div>
+
+    <div style="display: flex; gap: 1.5rem; margin-bottom: 1.75rem; background: rgba(255, 255, 255, 0.02); padding: 0.85rem 1.2rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.05);">
+      <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: #e2e8f0; cursor: pointer;">
+        <input type="checkbox" name="is_published" {% if demo.is_published %}checked{% endif %}> Live & Published
+      </label>
+      <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: #e2e8f0; cursor: pointer;">
+        <input type="checkbox" name="is_featured" {% if demo.is_featured %}checked{% endif %}> Featured Spotlight
+      </label>
+    </div>
+
+    <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+      <a href="{% url 'mainadmin_demo_interviews' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary" style="padding: 0.65rem 1.75rem;">
+        <i class="fa-solid fa-floppy-disk"></i> Save Changes
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

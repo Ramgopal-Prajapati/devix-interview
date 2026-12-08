@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Join DeviX Faculty - Register as Industry Trainer & Mentor{% endblock %}
+
+{% block content %}
+<div class="interview-viewport" style="min-height: calc(100vh - 70px); padding: 3rem 0; background: #070b18;">
+  <div class="container" style="max-width: 1050px; margin: 0 auto; padding: 0 1.25rem;">
+
+    <!-- Breadcrumb -->
+    <div style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #64748b;">
+      <a href="{% url 'trainer_directory' %}" style="color: #94a3b8; text-decoration: none;"><i class="fa-solid fa-chalkboard-user"></i> Trainers &amp; Mentors</a>
+      <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem;"></i>
+      <span style="color: #06b6d4;">Instructor Registration</span>
+    </div>
+
+    <!-- Header Section -->
+    <div style="text-align: center; margin-bottom: 2.5rem;">
+      <div class="role-badge" style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #fcd34d; margin-bottom: 1rem; font-size: 0.8rem; padding: 0.35rem 0.85rem; border-radius: 9999px;">
+        <i class="fa-solid fa-graduation-cap"></i> BECOME A VERIFIED DEVIx TRAINER
+      </div>
+      <h1 style="font-size: 2.3rem; font-weight: 800; color: #fff; margin-bottom: 0.75rem;">
+        Share Your Expertise. <span style="background: linear-gradient(135deg, #f59e0b, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Mentor the Next Generation</span>
+      </h1>
+      <p style="color: #94a3b8; font-size: 1.05rem; max-width: 720px; margin: 0 auto; line-height: 1.6;">
+        Join DeviX as a verified industry trainer. Publish your YouTube demo lectures, share free downloadable cheat sheets, and get booked for 1-on-1 candidate mock interviews.
+      </p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start;">
+      
+      <!-- Registration Form -->
+      <div class="card" style="background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+        <h2 style="font-size: 1.35rem; font-weight: 700; color: #fff; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.6rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 1rem;">
+          <i class="fa-solid fa-id-card" style="color: #f59e0b;"></i> Trainer Profile Information
+        </h2>
+
+        <form method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <!-- Full Name & Headline -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+            <div>
+              <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+                <i class="fa-solid fa-user" style="color: #06b6d4;"></i> Full Name *
+              </label>
+              <input type="text" name="full_name" required value="{{ user_info.full_name|default:'' }}" class="form-control" placeholder="e.g. Sarah Jenkins" style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+            </div>
+
+            <div>
+              <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+                <i class="fa-solid fa-briefcase" style="color: #06b6d4;"></i> Current Company *
+              </label>
+              <input type="text" name="current_company" required class="form-control" placeholder="e.g. Google, Meta, Amazon" style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+            </div>
+          </div>
+
+          <!-- Professional Headline -->
+          <div style="margin-bottom: 1.25rem;">
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+              <i class="fa-solid fa-bullhorn" style="color: #06b6d4;"></i> Professional Headline *
+            </label>
+            <input type="text" name="headline" required class="form-control" placeholder="e.g. Senior Staff Engineer @ Google | Concurrency, System Design & LLD Mentor" style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+            <small style="color: #64748b; font-size: 0.75rem;">This headline appears on your card in the public mentor directory.</small>
+          </div>
+
+          <!-- Role & Years of Experience -->
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+            <div>
+              <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+                <i class="fa-solid fa-user-tag" style="color: #06b6d4;"></i> Primary Role / Specialization
+              </label>
+              <input type="text" name="current_role" class="form-control" placeholder="e.g. Staff Backend Architect" style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+            </div>
+
+            <div>
+              <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+                <i class="fa-solid fa-clock-rotate-left" style="color: #06b6d4;"></i> Experience (Years)
+              </label>
+              <input type="number" name="years_of_experience" min="1" max="40" value="6" class="form-control" style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+            </div>
+          </div>
+
+          <!-- Expertise Domains / Skills (Comma-separated) -->
+          <div style="margin-bottom: 1.25rem;">
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+              <i class="fa-solid fa-tags" style="color: #06b6d4;"></i> Technical Topics &amp; Expertise (comma-separated) *
+            </label>
+            <input type="text" name="expertise_areas" required class="form-control" placeholder="e.g. System Design, Python, Distributed Systems, Microservices, Data Structures, AWS" style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+            <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.5rem;">
+              <span class="skill-tag" style="background: rgba(255,255,255,0.05); padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.72rem; color: #94a3b8; cursor: pointer;" onclick="addSkill('System Design')">+ System Design</span>
+              <span class="skill-tag" style="background: rgba(255,255,255,0.05); padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.72rem; color: #94a3b8; cursor: pointer;" onclick="addSkill('Python')">+ Python</span>
+              <span class="skill-tag" style="background: rgba(255,255,255,0.05); padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.72rem; color: #94a3b8; cursor: pointer;" onclick="addSkill('React')">+ React</span>
+              <span class="skill-tag" style="background: rgba(255,255,255,0.05); padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.72rem; color: #94a3b8; cursor: pointer;" onclick="addSkill('Data Structures')">+ Data Structures</span>
+              <span class="skill-tag" style="background: rgba(255,255,255,0.05); padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.72rem; color: #94a3b8; cursor: pointer;" onclick="addSkill('DevOps & Kubernetes')">+ DevOps</span>
+            </div>
+          </div>
+
+          <!-- Bio -->
+          <div style="margin-bottom: 1.25rem;">
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+              <i class="fa-solid fa-paragraph" style="color: #06b6d4;"></i> Detailed Bio &amp; Mentorship Philosophy *
+            </label>
+            <textarea name="bio" rows="4" required class="form-control" placeholder="Share your background, key achievements, architectures you've built, and how you guide software engineers through technical mock interviews..." style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;"></textarea>
+          </div>
+
+          <!-- Contact details -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+            <div>
+              <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+                <i class="fa-solid fa-envelope" style="color: #06b6d4;"></i> Contact Email
+              </label>
+              <input type="email" name="email" value="{{ user_info.email|default:'' }}" class="form-control" placeholder="mentor@example.com" style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+            </div>
+
+            <div>
+              <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+                <i class="fa-solid fa-phone" style="color: #06b6d4;"></i> Phone / WhatsApp (Optional)
+              </label>
+              <input type="text" name="phone" class="form-control" placeholder="+1 (555) 000-0000" style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+            </div>
+          </div>
+
+          <!-- Social Links -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+            <div>
+              <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+                <i class="fa-brands fa-linkedin" style="color: #0a66c2;"></i> LinkedIn Profile
+              </label>
+              <input type="url" name="linkedin_url" class="form-control" placeholder="https://linkedin.com/in/username" style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+            </div>
+
+            <div>
+              <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+                <i class="fa-brands fa-youtube" style="color: #ef4444;"></i> YouTube Channel / Portfolio
+              </label>
+              <input type="url" name="youtube_channel" class="form-control" placeholder="https://youtube.com/@channel" style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+            </div>
+          </div>
+
+          <!-- Avatar -->
+          <div style="margin-bottom: 2rem;">
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+              <i class="fa-solid fa-camera" style="color: #06b6d4;"></i> Profile Headshot / Avatar
+            </label>
+            <input type="file" name="avatar" accept="image/*" class="form-control" style="width: 100%; padding: 0.5rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #94a3b8;">
+            <small style="color: #64748b; font-size: 0.75rem;">Square photo recommended (JPG, PNG). If omitted, an AI avatar is assigned.</small>
+          </div>
+
+          <!-- Action buttons -->
+          <div style="display: flex; gap: 1rem; align-items: center; justify-content: flex-end;">
+            <a href="{% url 'trainer_directory' %}" class="btn btn-outline" style="padding: 0.75rem 1.5rem;">
+              <i class="fa-solid fa-xmark"></i> Cancel
+            </a>
+            <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; padding: 0.75rem 2rem; font-weight: 700;">
+              <i class="fa-solid fa-check-circle"></i> Complete Registration &amp; Enter Dashboard
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Sidebar Benefits -->
+      <div>
+        <div class="card" style="background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 1.75rem; margin-bottom: 1.5rem;">
+          <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-star" style="color: #f59e0b;"></i> Why DeviX Faculty?
+          </h3>
+          <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 1rem;">
+            <li style="display: flex; gap: 0.75rem; font-size: 0.9rem; color: #cbd5e1; line-height: 1.5;">
+              <i class="fa-solid fa-video" style="color: #06b6d4; margin-top: 0.2rem;"></i>
+              <div>
+                <strong style="color: #fff; display: block;">Showcase Demo Lectures</strong>
+                Link your YouTube sessions to build your personal brand directly inside candidate interview prep loops.
+              </div>
+            </li>
+            <li style="display: flex; gap: 0.75rem; font-size: 0.9rem; color: #cbd5e1; line-height: 1.5;">
+              <i class="fa-solid fa-file-pdf" style="color: #10b981; margin-top: 0.2rem;"></i>
+              <div>
+                <strong style="color: #fff; display: block;">Share Free Cheat Sheets</strong>
+                Distribute PDFs, high-level architecture designs, and notes to thousands of active candidates.
+              </div>
+            </li>
+            <li style="display: flex; gap: 0.75rem; font-size: 0.9rem; color: #cbd5e1; line-height: 1.5;">
+              <i class="fa-solid fa-calendar-check" style="color: #f59e0b; margin-top: 0.2rem;"></i>
+              <div>
+                <strong style="color: #fff; display: block;">Candidate Mock Bookings</strong>
+                Receive direct interview requests from candidates wanting targeted 1-on-1 prep with you.
+              </div>
+            </li>
+            <li style="display: flex; gap: 0.75rem; font-size: 0.9rem; color: #cbd5e1; line-height: 1.5;">
+              <i class="fa-solid fa-award" style="color: #8b5cf6; margin-top: 0.2rem;"></i>
+              <div>
+                <strong style="color: #fff; display: block;">Instant Verified Badge</strong>
+                Gain credibility with DeviX's verified instructor badge prominently displayed.
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card" style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(245, 158, 11, 0.1)); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 16px; padding: 1.5rem; text-align: center;">
+          <div style="font-size: 2rem; color: #06b6d4; margin-bottom: 0.5rem;"><i class="fa-solid fa-handshake"></i></div>
+          <h4 style="color: #fff; font-weight: 700; margin-bottom: 0.5rem;">Already Registered?</h4>
+          <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 1rem;">
+            Head over to your Trainer Console to upload new demo videos, upload study sheets, and manage candidate inquiries.
+          </p>
+          <a href="{% url 'trainer_dashboard' %}" class="btn btn-outline btn-sm" style="width: 100%;">
+            <i class="fa-solid fa-gauge-high"></i> Open Trainer Dashboard
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+function addSkill(skill) {
+  const input = document.querySelector('input[name="expertise_areas"]');
+  const current = input.value.split(',').map(s => s.trim()).filter(Boolean);
+  if (!current.includes(skill)) {
+    current.push(skill);
+    input.value = current.join(', ');
+  }
+}
+</script>
+{% endblock %}

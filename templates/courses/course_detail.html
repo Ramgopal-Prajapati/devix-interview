@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}{{ course.title }} - {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+  <div class="container" style="max-width: 1050px;">
+    <!-- Course Header Card -->
+    <div class="card" style="padding: 2.75rem; margin-bottom: 2.5rem; background: linear-gradient(145deg, #131b35, #0c1022); border-color: rgba(139, 92, 246, 0.4);">
+      <div class="grid-2" style="grid-template-columns: 1.25fr 0.75fr; align-items: center; gap: 2.5rem;">
+        <div>
+          <div style="display: flex; gap: 0.6rem; margin-bottom: 0.75rem; align-items: center;">
+            <span class="role-badge" style="font-size: 0.75rem;">{{ course.get_category_display }}</span>
+            <span class="role-badge" style="font-size: 0.75rem; border-color: rgba(251, 191, 36, 0.4); color: var(--gold);">{{ course.difficulty }}</span>
+          </div>
+
+          <h1 style="font-size: 2.25rem; font-weight: 800; line-height: 1.25; margin-bottom: 1rem;">
+            {{ course.title }}
+          </h1>
+
+          <p style="font-size: 1rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 1.5rem;">
+            {{ course.description }}
+          </p>
+
+          <div style="display: flex; gap: 1.5rem; font-size: 0.88rem; color: var(--text-muted); align-items: center;">
+            <span><i class="fa-solid fa-chalkboard-user"></i> {{ course.instructor }}</span>
+            <span><i class="fa-regular fa-clock"></i> {{ course.duration_hours }} Hours Total</span>
+            <span><i class="fa-solid fa-list-check"></i> {{ course.total_lessons }} Lessons</span>
+          </div>
+        </div>
+
+        <!-- Action / Enrollment Box -->
+        <div class="card" style="background: var(--bg-card); padding: 2rem; text-align: center; border-color: var(--border-light);">
+          <div style="font-size: 2.5rem; font-weight: 800; color: {% if course.is_free %}var(--success){% else %}var(--gold){% endif %}; margin-bottom: 0.5rem;">
+            {% if course.is_free %}FREE{% else %}${{ course.price }}{% endif %}
+          </div>
+          <span style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 1.5rem;">
+            Full lifetime access &middot; Self-paced practice
+          </span>
+
+          {% if enrollment and enrollment.status == 'assigned' %}
+            <div style="margin-bottom: 1rem;">
+              <span class="role-badge" style="color: #6ee7b7; border-color: #10b981; font-size: 0.82rem; background: rgba(16, 185, 129, 0.15);">
+                <i class="fa-solid fa-circle-check"></i> Course Assigned &middot; {{ enrollment.progress_percentage }}% Complete
+              </span>
+            </div>
+            {% with first_lesson=lessons.first %}
+              {% if first_lesson %}
+                <a href="{% url 'lesson_view' course.slug first_lesson.order %}" class="btn btn-primary btn-lg" style="width: 100%;">
+                  <i class="fa-solid fa-play"></i> Continue Learning
+                </a>
+              {% endif %}
+            {% endwith %}
+          {% elif enrollment and enrollment.status == 'pending' %}
+            <div style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem; text-align: left;">
+              <span style="color: #fbbf24; font-weight: 700; font-size: 0.88rem; display: block; margin-bottom: 0.25rem;">
+                <i class="fa-solid fa-hourglass-half"></i> Purchase Request Pending
+              </span>
+              <p style="color: #cbd5e1; font-size: 0.8rem; margin-bottom: 0; line-height: 1.4;">
+                Your request has been routed to the administrator. Full access will activate immediately once assigned.
+              </p>
+            </div>
+            <button class="btn btn-outline btn-lg" disabled style="width: 100%; opacity: 0.75; cursor: not-allowed; border-color: #f59e0b; color: #fbbf24;">
+              <i class="fa-solid fa-clock"></i> Waiting for Admin Assignment
+            </button>
+          {% elif enrollment and enrollment.status == 'rejected' %}
+            <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem; text-align: left;">
+              <span style="color: #fca5a5; font-weight: 700; font-size: 0.88rem; display: block; margin-bottom: 0.25rem;">
+                <i class="fa-solid fa-circle-xmark"></i> Request Not Assigned
+              </span>
+              <p style="color: #cbd5e1; font-size: 0.8rem; margin-bottom: 0; line-height: 1.4;">
+                Admin did not approve this request. You can re-submit with updated payment/transaction details.
+              </p>
+            </div>
+            <a href="{% url 'course_checkout' course.slug %}" class="btn btn-primary btn-lg" style="width: 100%;">
+              <i class="fa-solid fa-rotate-right"></i> Re-Submit Purchase Request (${{ course.price }})
+            </a>
+          {% else %}
+            <a href="{% url 'enroll_course' course.slug %}" class="btn btn-primary btn-lg" style="width: 100%; box-shadow: 0 0 20px var(--primary-glow);">
+              {% if course.is_free %}
+                <i class="fa-solid fa-graduation-cap"></i> Enroll for Free
+              {% else %}
+                <i class="fa-solid fa-cart-shopping"></i> Purchase Course (${{ course.price }})
+              {% endif %}
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Syllabus & Lessons Outline -->
+    <div class="card" style="padding: 2.25rem;">
+      <h3 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 0.5rem;">Course Curriculum & Lessons</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.75rem;">
+        Follow structured lesson modules with code snippets, practical examples, and review tasks.
+      </p>
+
+      <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+        {% for lesson in lessons %}
+          <div style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <div style="width: 36px; height: 36px; border-radius: 50%; background: rgba(139, 92, 246, 0.15); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem;">
+                {{ lesson.order }}
+              </div>
+              <div>
+                <strong style="font-size: 0.95rem; color: var(--text-main);">{{ lesson.title }}</strong>
+                <span style="display: block; font-size: 0.8rem; color: var(--text-muted);"><i class="fa-regular fa-clock"></i> {{ lesson.duration_minutes }} mins</span>
+              </div>
+            </div>
+
+            <div>
+              {% if enrollment and enrollment.is_paid %}
+                <a href="{% url 'lesson_view' course.slug lesson.order %}" class="btn btn-outline btn-sm">
+                  Start Lesson <i class="fa-solid fa-arrow-right"></i>
+                </a>
+              {% elif lesson.is_preview %}
+                <a href="{% url 'lesson_view' course.slug lesson.order %}" class="btn btn-cyan btn-sm">
+                  Free Preview
+                </a>
+              {% else %}
+                <span style="font-size: 0.82rem; color: var(--text-muted);"><i class="fa-solid fa-lock"></i> Premium</span>
+              {% endif %}
+            </div>
+          </div>
+        {% empty %}
+          <p style="color: var(--text-muted);">Lessons are currently being updated.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

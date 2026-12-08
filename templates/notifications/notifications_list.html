@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Notifications - {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+  <div class="container" style="max-width: 800px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem;">Notifications</h1>
+        <p style="color: var(--text-muted); font-size: 0.92rem;">Updates regarding your interviews, enrolled courses, and platform reminders.</p>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="mark_all_read" value="1">
+        <button type="submit" class="btn btn-outline btn-sm">
+          <i class="fa-solid fa-check-double"></i> Mark All as Read
+        </button>
+      </form>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 1rem;">
+      {% for notif in notifications %}
+        <div class="card" style="padding: 1.25rem 1.5rem; display: flex; justify-content: space-between; align-items: center; {% if not notif.is_read %}border-left: 4px solid {% if notif.notification_type == 'ad' %}#f59e0b{% else %}var(--secondary){% endif %}; background: rgba(19, 27, 53, 0.9);{% endif %} {% if notif.notification_type == 'ad' %}border: 1px solid rgba(245, 158, 11, 0.3); background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(13, 18, 38, 0.95));{% endif %}">
+          <div style="display: flex; align-items: flex-start; gap: 1rem;">
+            <div style="width: 40px; height: 40px; border-radius: 50%; background: {% if notif.notification_type == 'ad' %}rgba(245, 158, 11, 0.2){% else %}rgba(139, 92, 246, 0.15){% endif %}; display: flex; align-items: center; justify-content: center; color: {% if notif.notification_type == 'ad' %}#f59e0b{% else %}var(--primary){% endif %}; font-size: 1.1rem; flex-shrink: 0;">
+              {% if notif.notification_type == 'interview' %}
+                <i class="fa-solid fa-microphone-lines"></i>
+              {% elif notif.notification_type == 'course' %}
+                <i class="fa-solid fa-book-open"></i>
+              {% elif notif.notification_type == 'ad' %}
+                <i class="fa-solid fa-bullhorn"></i>
+              {% else %}
+                <i class="fa-solid fa-bell"></i>
+              {% endif %}
+            </div>
+
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; flex-wrap: wrap;">
+                <h4 style="font-size: 1rem; font-weight: 600; margin: 0; color: var(--text-main);">
+                  {{ notif.title }}
+                </h4>
+                {% if notif.notification_type == 'ad' %}
+                  <span class="role-badge" style="background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; font-size: 0.7rem; padding: 0.15rem 0.5rem;">
+                    <i class="fa-solid fa-bolt"></i> SPONSORED
+                  </span>
+                {% endif %}
+              </div>
+              <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 0.4rem;">
+                {{ notif.message }}
+              </p>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">
+                {{ notif.created_at|timesince }} ago
+              </span>
+            </div>
+          </div>
+
+          <div>
+            {% if notif.link %}
+              <a href="{% url 'mark_notification_read' notif.id %}" class="btn {% if notif.notification_type == 'ad' %}btn-primary{% else %}btn-outline{% endif %} btn-sm" {% if notif.notification_type == 'ad' %}style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; font-weight: 600;"{% endif %}>
+                {% if notif.notification_type == 'ad' %}Claim Offer &rarr;{% else %}View &rarr;{% endif %}
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <div class="card" style="padding: 3rem; text-align: center; color: var(--text-muted);">
+          <i class="fa-regular fa-bell-slash" style="font-size: 2.5rem; margin-bottom: 1rem; display: block; color: var(--border-light);"></i>
+          <h3>No notifications yet</h3>
+          <p style="font-size: 0.9rem; margin-top: 0.5rem;">You're completely caught up!</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

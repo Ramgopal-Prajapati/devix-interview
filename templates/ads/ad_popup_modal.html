@@ -1,0 +1,238 @@
+{% if active_popup_ad %}
+<!-- DeviX Dynamic Advertisement & Announcement Popup Modal -->
+<div id="devixAdPopupModal" class="ad-modal-overlay no-print" style="display: none;" data-ad-id="{{ active_popup_ad.id }}" data-delay="{{ active_popup_ad.popup_delay_seconds|default:2 }}">
+  <div class="ad-modal-card" style="border-top: 4px solid {{ active_popup_ad.badge_hex }};">
+    
+    <!-- Close Button -->
+    <button type="button" class="ad-modal-close" onclick="closeDevixAdModal({{ active_popup_ad.id }}, false)" aria-label="Close Advertisement">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+
+    <!-- Optional Ad Banner Image -->
+    {% if active_popup_ad.image_url %}
+      <div class="ad-modal-media">
+        <img src="{{ active_popup_ad.image_url }}" alt="{{ active_popup_ad.title }}" loading="lazy">
+        <div class="ad-media-overlay"></div>
+        <span class="ad-badge" style="background: {{ active_popup_ad.badge_bg }}; color: {{ active_popup_ad.badge_hex }}; border-color: {{ active_popup_ad.badge_hex }};">
+          <i class="fa-solid fa-bolt"></i> {{ active_popup_ad.badge_text }}
+        </span>
+      </div>
+    {% endif %}
+
+    <div class="ad-modal-body" style="padding: {% if active_popup_ad.image_url %}1.5rem 1.75rem 1.75rem{% else %}2rem 2rem 1.75rem{% endif %};">
+      
+      {% if not active_popup_ad.image_url %}
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+          <span class="ad-badge" style="background: {{ active_popup_ad.badge_bg }}; color: {{ active_popup_ad.badge_hex }}; border-color: {{ active_popup_ad.badge_hex }};">
+            <i class="fa-solid fa-bullhorn"></i> {{ active_popup_ad.badge_text }}
+          </span>
+          <span style="font-size: 0.72rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">DeviX Spotlight</span>
+        </div>
+      {% endif %}
+
+      <h3 class="ad-modal-title" style="color: #fff; font-size: 1.4rem; font-weight: 800; line-height: 1.3; margin: 0 0 0.5rem;">
+        {{ active_popup_ad.title }}
+      </h3>
+
+      {% if active_popup_ad.subtitle %}
+        <h4 style="font-size: 0.95rem; font-weight: 600; color: {{ active_popup_ad.badge_hex }}; margin: 0 0 0.85rem; line-height: 1.4;">
+          {{ active_popup_ad.subtitle }}
+        </h4>
+      {% endif %}
+
+      <div class="ad-modal-desc" style="color: #94a3b8; font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem;">
+        {{ active_popup_ad.content|linebreaksbr }}
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+        <button type="button" onclick="closeDevixAdModal({{ active_popup_ad.id }}, true)" class="btn btn-outline btn-sm" style="font-size: 0.8rem; color: #64748b; border-color: rgba(255,255,255,0.12);">
+          Don't show again
+        </button>
+
+        <a href="{% url 'ad_click' active_popup_ad.id %}" {% if active_popup_ad.open_in_new_tab %}target="_blank"{% endif %} class="btn btn-primary" style="background: linear-gradient(135deg, {{ active_popup_ad.badge_hex }}, #d97706); border: none; font-weight: 700; padding: 0.65rem 1.4rem; box-shadow: 0 4px 15px rgba(0,0,0,0.35);">
+          {{ active_popup_ad.cta_text|default:"Claim Offer" }} <i class="fa-solid fa-arrow-right" style="margin-left: 0.4rem;"></i>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+.ad-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 18, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ad-modal-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.ad-modal-card {
+  background: #0d1226;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  width: 100%;
+  max-width: 520px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(6, 182, 212, 0.15);
+  overflow: hidden;
+  position: relative;
+  transform: translateY(20px) scale(0.96);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.ad-modal-overlay.show .ad-modal-card {
+  transform: translateY(0) scale(1);
+}
+.ad-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s ease;
+}
+.ad-modal-close:hover {
+  background: #ef4444;
+  color: #fff;
+  transform: scale(1.08);
+}
+.ad-modal-media {
+  position: relative;
+  width: 100%;
+  max-height: 220px;
+  overflow: hidden;
+  background: #070a14;
+}
+.ad-modal-media img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+}
+.ad-media-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(13, 18, 38, 0.1) 0%, rgba(13, 18, 38, 0.95) 100%);
+}
+.ad-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid;
+  position: relative;
+}
+.ad-modal-media .ad-badge {
+  position: absolute;
+  bottom: 14px;
+  left: 18px;
+  z-index: 2;
+}
+@media print {
+  .ad-modal-overlay, #devixAdPopupModal {
+    display: none !important;
+  }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const modal = document.getElementById('devixAdPopupModal');
+  if (!modal) return;
+
+  const adId = modal.getAttribute('data-ad-id');
+  const delaySec = parseFloat(modal.getAttribute('data-delay') || 2);
+
+  // Check if dismissed in localStorage
+  if (localStorage.getItem('devix_ad_dismissed_' + adId) === 'true') {
+    return;
+  }
+  if (sessionStorage.getItem('devix_ad_session_' + adId) === 'true') {
+    return;
+  }
+
+  // Auto show after delay
+  setTimeout(function() {
+    modal.style.display = 'flex';
+    requestAnimationFrame(() => {
+      modal.classList.add('show');
+    });
+
+    // Record impression
+    fetch('/ads/api/' + adId + '/impression/', {
+      method: 'POST',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRFToken': '{{ csrf_token }}'
+      }
+    }).catch(e => console.warn('Impression log error:', e));
+
+  }, Math.max(500, delaySec * 1000));
+
+  // Close on outside click
+  modal.addEventListener('click', function(e) {
+    if (e.target === modal) {
+      closeDevixAdModal(adId, false);
+    }
+  });
+
+  // Close on ESC
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && modal.classList.contains('show')) {
+      closeDevixAdModal(adId, false);
+    }
+  });
+});
+
+function closeDevixAdModal(adId, permanent) {
+  const modal = document.getElementById('devixAdPopupModal');
+  if (!modal) return;
+
+  modal.classList.remove('show');
+  setTimeout(() => {
+    modal.style.display = 'none';
+  }, 350);
+
+  // Set session flag
+  sessionStorage.setItem('devix_ad_session_' + adId, 'true');
+  if (permanent) {
+    localStorage.setItem('devix_ad_dismissed_' + adId, 'true');
+  }
+
+  // Ping server to update session dismissed list
+  fetch('/ads/api/' + adId + '/dismiss/', {
+    method: 'POST',
+    headers: {
+      'X-Requested-With': 'XMLHttpRequest',
+      'X-CSRFToken': '{{ csrf_token }}'
+    }
+  }).catch(() => {});
+}
+</script>
+{% endif %}

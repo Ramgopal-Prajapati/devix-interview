@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Quiz Results: {{ quiz.title }} - DeviX{% endblock %}
+
+{% block content %}
+<div class="interview-viewport" style="min-height: calc(100vh - 70px); padding: 3rem 0; background: #070b18;">
+  <div class="container" style="max-width: 1080px; margin: 0 auto; padding: 0 1.25rem;">
+
+    <!-- Breadcrumb -->
+    <div style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+      <nav style="font-size: 0.85rem; color: #94a3b8; display: flex; align-items: center; gap: 0.5rem;">
+        <a href="{% url 'home' %}" style="color: #94a3b8; text-decoration: none;">Home</a>
+        <i class="fa-solid fa-chevron-right" style="font-size: 0.65rem;"></i>
+        <a href="{% url 'quiz_list' %}" style="color: #06b6d4; text-decoration: none;">Quizzes</a>
+        <i class="fa-solid fa-chevron-right" style="font-size: 0.65rem;"></i>
+        <span style="color: #cbd5e1;">Results</span>
+      </nav>
+      <a href="{% url 'quiz_list' %}" class="btn btn-outline btn-sm" style="font-size: 0.82rem;">
+        <i class="fa-solid fa-arrow-left"></i> All Quizzes
+      </a>
+    </div>
+
+    <!-- Score Summary Hero Card -->
+    <div class="card" style="background: linear-gradient(135deg, #0d1326 0%, #151a33 100%); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 2.5rem; margin-bottom: 2.5rem; text-align: center; position: relative; overflow: hidden;">
+      
+      <!-- Ambient Glow -->
+      <div style="position: absolute; top: -50px; left: 50%; transform: translateX(-50%); width: 300px; height: 180px; background: {% if attempt.is_passed %}radial-gradient(circle, rgba(16, 185, 129, 0.25) 0%, transparent 70%){% else %}radial-gradient(circle, rgba(239, 68, 68, 0.25) 0%, transparent 70%){% endif %}; pointer-events: none;"></div>
+
+      <!-- Result Badge -->
+      <div style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 1rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; margin-bottom: 1.25rem; {% if attempt.is_passed %}background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7;{% else %}background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5;{% endif %}">
+        {% if attempt.is_passed %}
+          <i class="fa-solid fa-circle-check"></i> Benchmark Passed
+        {% else %}
+          <i class="fa-solid fa-triangle-exclamation"></i> Revision Recommended
+        {% endif %}
+      </div>
+
+      <h1 style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem;">
+        {{ quiz.title }}
+      </h1>
+      <p style="color: #94a3b8; font-size: 0.95rem; margin-bottom: 2rem;">
+        Attempt completed on {{ attempt.completed_at|date:"M d, Y &bull; H:i" }}
+      </p>
+
+      <!-- Big Metric Counters -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1.25rem; max-width: 680px; margin: 0 auto 2rem;">
+        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); padding: 1.25rem; border-radius: 12px;">
+          <div style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase;">Score</div>
+          <div style="font-size: 2rem; font-weight: 800; color: {% if attempt.is_passed %}#10b981{% else %}#ef4444{% endif %};">
+            {{ attempt.percentage|floatformat:1 }}%
+          </div>
+        </div>
+        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); padding: 1.25rem; border-radius: 12px;">
+          <div style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase;">Correct Answers</div>
+          <div style="font-size: 2rem; font-weight: 800; color: #fff;">
+            {{ attempt.score }} / {{ attempt.total_questions }}
+          </div>
+        </div>
+        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); padding: 1.25rem; border-radius: 12px;">
+          <div style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase;">Time Taken</div>
+          <div style="font-size: 2rem; font-weight: 800; color: #22d3ee;">
+            {{ time_spent_formatted }}
+          </div>
+        </div>
+        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); padding: 1.25rem; border-radius: 12px;">
+          <div style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase;">Passing Target</div>
+          <div style="font-size: 2rem; font-weight: 800; color: #c4b5fd;">
+            {{ quiz.passing_percentage }}%
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="{% url 'quiz_take' quiz.slug %}" class="btn btn-outline" style="padding: 0.65rem 1.4rem;">
+          <i class="fa-solid fa-rotate-right"></i> Retake This Quiz
+        </a>
+        <a href="{% url 'interview_setup' %}" class="btn btn-primary" style="padding: 0.65rem 1.6rem; font-weight: 600;">
+          <i class="fa-solid fa-microphone-lines"></i> Practice Live Voice Interview
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Question by Question Review Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
+      <h2 style="font-size: 1.35rem; font-weight: 700; color: #fff; margin: 0; display: flex; align-items: center; gap: 0.6rem;">
+        <i class="fa-solid fa-list-check" style="color: #06b6d4;"></i> Question by Question Review
+      </h2>
+      <span style="font-size: 0.85rem; color: #94a3b8;">
+        Inspect correct answers and architectural rationale below
+      </span>
+    </div>
+
+    <!-- Questions Detailed List -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+      {% for item in reviewed_questions %}
+        <div class="card" style="background: #0d1326; border: 1px solid {% if item.is_correct %}rgba(16, 185, 129, 0.3){% else %}rgba(239, 68, 68, 0.3){% endif %}; border-radius: 14px; padding: 1.75rem;">
+          
+          <!-- Question Top Bar -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <span style="font-size: 0.82rem; font-weight: 700; color: #22d3ee; text-transform: uppercase;">
+              Question {{ forloop.counter }}
+            </span>
+            {% if item.is_correct %}
+              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #6ee7b7; font-size: 0.78rem; padding: 0.3rem 0.7rem; border-radius: 6px;">
+                <i class="fa-solid fa-check"></i> Correct (+1)
+              </span>
+            {% elif item.was_answered %}
+              <span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #fca5a5; font-size: 0.78rem; padding: 0.3rem 0.7rem; border-radius: 6px;">
+                <i class="fa-solid fa-xmark"></i> Incorrect (0)
+              </span>
+            {% else %}
+              <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fcd34d; font-size: 0.78rem; padding: 0.3rem 0.7rem; border-radius: 6px;">
+                <i class="fa-solid fa-clock"></i> Unanswered (0)
+              </span>
+            {% endif %}
+          </div>
+
+          <!-- Question Prompt -->
+          <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; line-height: 1.5; margin-bottom: 1rem;">
+            {{ item.question.question_text }}
+          </h3>
+
+          <!-- Code Snippet -->
+          {% if item.question.code_snippet %}
+            <div style="margin-bottom: 1.25rem; background: #050811; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 1rem; overflow-x: auto;">
+              <pre style="margin: 0; font-family: 'Fira Code', monospace; font-size: 0.88rem; color: #38bdf8;"><code>{{ item.question.code_snippet }}</code></pre>
+            </div>
+          {% endif %}
+
+          <!-- Choices List -->
+          <div style="display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1.5rem;">
+            {% for c in item.choices %}
+              <div style="display: flex; align-items: center; gap: 0.85rem; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid {% if c.is_correct %}rgba(16, 185, 129, 0.5){% elif c.was_selected %}rgba(239, 68, 68, 0.5){% else %}rgba(255, 255, 255, 0.05){% endif %}; background: {% if c.is_correct %}rgba(16, 185, 129, 0.08){% elif c.was_selected %}rgba(239, 68, 68, 0.08){% else %}rgba(255, 255, 255, 0.02){% endif %};">
+                
+                <span style="width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; flex-shrink: 0; {% if c.is_correct %}background: #10b981; color: #fff;{% elif c.was_selected %}background: #ef4444; color: #fff;{% else %}background: rgba(255, 255, 255, 0.05); color: #64748b;{% endif %}">
+                  {% if c.is_correct %}
+                    <i class="fa-solid fa-check"></i>
+                  {% elif c.was_selected %}
+                    <i class="fa-solid fa-xmark"></i>
+                  {% else %}
+                    &bull;
+                  {% endif %}
+                </span>
+
+                <span style="font-size: 0.92rem; color: {% if c.is_correct %}#a7f3d0{% elif c.was_selected %}#fca5a5{% else %}#cbd5e1{% endif %}; flex: 1;">
+                  {{ c.text }}
+                </span>
+
+                {% if c.is_correct and c.was_selected %}
+                  <span style="font-size: 0.72rem; color: #10b981; font-weight: 700; text-transform: uppercase;">Your Pick &bull; Correct</span>
+                {% elif c.was_selected and not c.is_correct %}
+                  <span style="font-size: 0.72rem; color: #ef4444; font-weight: 700; text-transform: uppercase;">Your Pick &bull; Incorrect</span>
+                {% elif c.is_correct %}
+                  <span style="font-size: 0.72rem; color: #10b981; font-weight: 700; text-transform: uppercase;">Correct Answer</span>
+                {% endif %}
+
+              </div>
+            {% endfor %}
+          </div>
+
+          <!-- Explanation Box -->
+          {% if item.explanation %}
+            <div style="background: rgba(6, 182, 212, 0.06); border: 1px solid rgba(6, 182, 212, 0.2); border-radius: 10px; padding: 1.15rem 1.25rem;">
+              <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; font-weight: 700; color: #22d3ee; margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                <i class="fa-solid fa-lightbulb"></i> Concept Explanation & Takeaway
+              </div>
+              <div style="color: #cbd5e1; font-size: 0.9rem; line-height: 1.6;">
+                {{ item.explanation|linebreaksbr }}
+              </div>
+            </div>
+          {% endif %}
+
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Bottom Action Card -->
+    <div style="text-align: center; margin-top: 3rem; padding: 2rem; background: #0d1326; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.08);">
+      <h3 style="font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">
+        Take the Next Step in Your Preparation
+      </h3>
+      <p style="color: #94a3b8; font-size: 0.92rem; margin-bottom: 1.5rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+        Combine your knowledge checks with ATS-friendly resume tuning and realistic voice mock interviews.
+      </p>
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="{% url 'resume_builder' %}" class="btn btn-outline">
+          <i class="fa-solid fa-file-lines"></i> Build ATS Resume
+        </a>
+        <a href="{% url 'demo_interviews_list' %}" class="btn btn-secondary">
+          <i class="fa-solid fa-video"></i> Watch Demo Interviews
+        </a>
+        <a href="{% url 'interview_setup' %}" class="btn btn-primary">
+          <i class="fa-solid fa-play"></i> Start Spoken AI Interview
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

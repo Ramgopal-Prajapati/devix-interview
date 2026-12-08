@@ -1,0 +1,34 @@
+databases:
+  - name: devix-db
+    plan: free
+    databaseName: devix_db
+    user: devix_user
+
+services:
+  - type: web
+    name: devix-interview-platform
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn devix_project.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: devix-db
+          property: connectionString
+      - key: ACTIVE_AI_PROVIDER
+        value: "GEMINI"
+      - key: GEMINI_MODEL
+        value: "gemini-3.8-flash"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false

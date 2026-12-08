@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Privacy Policy - {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+  <div class="container" style="max-width: 860px;">
+    <div class="card" style="padding: 3rem;">
+      <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Privacy Policy</h1>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 2rem;">Last Updated: October 2026</p>
+
+      <h3 style="color: var(--secondary); margin-bottom: 0.75rem;">1. Information We Collect</h3>
+      <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6;">
+        We collect only the essential personal details required to deliver personalized interview simulations: your name, email address, educational background, professional experience level, and optional project or resume descriptions.
+      </p>
+
+      <h3 style="color: var(--secondary); margin-bottom: 0.75rem;">2. Voice Audio and Microphone Handling</h3>
+      <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6;">
+        Spoken voice interactions are converted into text transcripts in real-time using standard Web Speech API capabilities inside your browser. <strong>We do not record, store, or stream raw microphone audio files to external servers</strong> without your explicit, opt-in consent.
+      </p>
+
+      <h3 style="color: var(--secondary); margin-bottom: 0.75rem;">3. AI Evaluation & Data Protection</h3>
+      <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6;">
+        Transcripts sent to our LLM scoring engine (Google Gemini or local fallbacks) contain question context and candidate answers. No sensitive identity tokens or passwords are ever passed to AI providers.
+      </p>
+
+      <h3 style="color: var(--secondary); margin-bottom: 0.75rem;">4. Candidate Data Isolation</h3>
+      <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6;">
+        Your interview sessions, scores, and evaluations are strictly isolated. No candidate can view or access another user's practice reports. You retain full control to view or delete your interview records at any time.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

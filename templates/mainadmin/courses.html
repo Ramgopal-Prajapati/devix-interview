@@ -1,0 +1,100 @@
+{% extends 'mainadmin/admin_base.html' %}
+{% block title %}Course Management - DeviX Control{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+  <div>
+    <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 0.25rem;">Courses Management</h1>
+    <p style="color: var(--text-muted); font-size: 0.92rem;">Publish, edit, and configure pricing for free and paid tutorials.</p>
+  </div>
+</div>
+
+<div class="grid-2" style="grid-template-columns: 0.7fr 1.3fr; align-items: start; gap: 2rem;">
+  <!-- Add Course Form -->
+  <div class="card" style="padding: 1.75rem;">
+    <h3 style="font-size: 1.15rem; margin-bottom: 1.25rem;">Add New Course</h3>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Course Title</label>
+        <input type="text" name="title" class="form-control" placeholder="e.g. Advanced Docker & Kubernetes" required>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select name="category" class="form-control">
+            <option value="technical">Technical</option>
+            <option value="non_technical">Business</option>
+            <option value="career_prep">Career Prep</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Difficulty</label>
+          <select name="difficulty" class="form-control">
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Price ($ USD, 0 for Free)</label>
+          <input type="number" step="0.01" name="price" class="form-control" value="0.00">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Instructor</label>
+          <input type="text" name="instructor" class="form-control" value="DeviX Academy">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea name="description" class="form-control" rows="3" placeholder="Course overview and deliverables..." required></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">
+        <i class="fa-solid fa-plus"></i> Publish Course
+      </button>
+    </form>
+  </div>
+
+  <!-- Courses Table -->
+  <div class="card" style="padding: 0; overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left;">
+      <thead>
+        <tr style="background: var(--bg-secondary); border-bottom: 1px solid var(--border); color: var(--text-muted);">
+          <th style="padding: 0.85rem 1rem;">Title</th>
+          <th style="padding: 0.85rem 1rem;">Category</th>
+          <th style="padding: 0.85rem 1rem;">Price</th>
+          <th style="padding: 0.85rem 1rem;">Status</th>
+          <th style="padding: 0.85rem 1rem; text-align: right;">View</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in courses %}
+          <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 0.85rem 1rem;">
+              <strong>{{ c.title }}</strong>
+            </td>
+            <td style="padding: 0.85rem 1rem;">{{ c.get_category_display }}</td>
+            <td style="padding: 0.85rem 1rem; font-weight: 700; color: {% if c.is_free %}var(--success){% else %}var(--gold){% endif %};">
+              {% if c.is_free %}FREE{% else %}${{ c.price }}{% endif %}
+            </td>
+            <td style="padding: 0.85rem 1rem;">
+              <span class="role-badge" style="font-size: 0.72rem; color: var(--success); border-color: rgba(16, 185, 129, 0.4);">Published</span>
+            </td>
+            <td style="padding: 0.85rem 1rem; text-align: right;">
+              <a href="{% url 'course_detail' c.slug %}" class="btn btn-outline btn-sm" target="_blank">
+                Preview &rarr;
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

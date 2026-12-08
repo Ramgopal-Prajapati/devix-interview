@@ -1,0 +1,925 @@
+{% extends 'base.html' %}
+{% block title %}Configure Interview - {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-padding" style="padding-top: 2.5rem;">
+  <div class="container" style="max-width: 980px;">
+    <!-- Wizard Header & Steps Indicator -->
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <div class="hero-badge" style="margin-bottom: 0.75rem;">
+        <i class="fa-solid fa-sliders"></i> Interview Configuration Wizard
+      </div>
+      <h1 style="font-size: clamp(1.65rem, 4vw, 2.25rem); margin-bottom: 0.5rem;">Customize Your Mock Session</h1>
+      <p style="color: var(--text-secondary); font-size: 0.95rem; max-width: 680px; margin: 0 auto;">
+        DeviX calibrates every question directly to your selected <strong>Department &amp; Job Role</strong>, <strong>Skills</strong>, and <strong>Resume</strong>.
+      </p>
+
+      <!-- Stepper Pills -->
+      <div class="wizard-stepper" style="display: flex; justify-content: center; gap: 0.6rem; margin-top: 1.5rem; flex-wrap: wrap;">
+        <button type="button" class="step-indicator active" id="stepPill1" onclick="goToStep(1)">1. Category</button>
+        <button type="button" class="step-indicator" id="stepPill2" onclick="goToStep(2)">2. Department &amp; Role</button>
+        <button type="button" class="step-indicator" id="stepPill3" onclick="goToStep(3)">3. Role Skills</button>
+        <button type="button" class="step-indicator" id="stepPill4" onclick="goToStep(4)">4. Resume, Voice &amp; AI</button>
+        <button type="button" class="step-indicator" id="stepPill5" onclick="populateSummaryAndGoToStep5()">5. Launch</button>
+      </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" id="interviewWizardForm">
+      {% csrf_token %}
+
+      <!-- STEP 1: Category -->
+      <div class="wizard-step card wizard-card" id="wizardStep1">
+        <h3 class="wizard-step-title">
+          <i class="fa-solid fa-compass"></i> Step 1: Select Interview Track
+        </h3>
+        <p class="wizard-step-subtitle">
+          Choose Technical Engineering, Non-Technical Corporate/Operations, or Mixed Comprehensive.
+        </p>
+
+        <div class="grid-3">
+          <label class="choice-card" style="cursor: pointer;">
+            <input type="radio" name="category" value="technical" {% if selected_category != 'non_technical' and selected_category != 'mixed' %}checked{% endif %} class="category-radio" style="display: none;">
+            <div class="card-inner">
+              <i class="fa-solid fa-code" style="font-size: 2.1rem; color: var(--primary); margin-bottom: 0.9rem;"></i>
+              <h4 style="font-size: 1.1rem; margin-bottom: 0.35rem;">Technical</h4>
+              <p style="font-size: 0.84rem; color: var(--text-muted);">Software, Web, Data &amp; AI, Cloud, DevOps, Cybersecurity, QA &amp; Mobile engineering.</p>
+            </div>
+          </label>
+
+          <label class="choice-card" style="cursor: pointer;">
+            <input type="radio" name="category" value="non_technical" {% if selected_category == 'non_technical' %}checked{% endif %} class="category-radio" style="display: none;">
+            <div class="card-inner">
+              <i class="fa-solid fa-briefcase" style="font-size: 2.1rem; color: var(--gold); margin-bottom: 0.9rem;"></i>
+              <h4 style="font-size: 1.1rem; margin-bottom: 0.35rem;">Non-Technical</h4>
+              <p style="font-size: 0.84rem; color: var(--text-muted);">Finance, Tally, Banking, HR, Sales, Digital Marketing, Operations, Office &amp; Teaching.</p>
+            </div>
+          </label>
+
+          <label class="choice-card" style="cursor: pointer;">
+            <input type="radio" name="category" value="mixed" {% if selected_category == 'mixed' %}checked{% endif %} class="category-radio" style="display: none;">
+            <div class="card-inner">
+              <i class="fa-solid fa-layer-group" style="font-size: 2.1rem; color: var(--secondary); margin-bottom: 0.9rem;"></i>
+              <h4 style="font-size: 1.1rem; margin-bottom: 0.35rem;">All / Mixed</h4>
+              <p style="font-size: 0.84rem; color: var(--text-muted);">Browse all Technical &amp; Non-Technical departments together, including Product roles.</p>
+            </div>
+          </label>
+        </div>
+
+        <div class="wizard-nav-actions" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-primary btn-lg" onclick="goToStep(2)">
+            Continue to Job Role <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Department & Job Role -->
+      <div class="wizard-step card wizard-card" id="wizardStep2" style="display: none;">
+        <h3 class="wizard-step-title">
+          <i class="fa-solid fa-building-user"></i> Step 2: Select Department &amp; Target Job Role
+        </h3>
+        <p class="wizard-step-subtitle">
+          Filter by department or search below. Selecting a role automatically pre-loads its exact core skills in Step 3.
+        </p>
+
+        <!-- Search + Department Filter -->
+        <div style="display: grid; grid-template-columns: 1fr; gap: 0.85rem; margin-bottom: 1.25rem;">
+          <div style="position: relative;">
+            <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 0.95rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+            <input type="text" id="roleSearchInput" class="form-control" style="padding-left: 2.5rem;" placeholder="Search roles (e.g. Python Developer, Accountant, HR Executive, Data Analyst)...">
+          </div>
+
+          <div id="departmentFilterPills" style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+            <button type="button" class="dept-pill active" data-dept="all">All Departments</button>
+            {% for dept in tech_departments %}
+              <button type="button" class="dept-pill" data-dept="{{ dept|lower }}" data-cat="technical">{{ dept }}</button>
+            {% endfor %}
+            {% for dept in non_tech_departments %}
+              <button type="button" class="dept-pill" data-dept="{{ dept|lower }}" data-cat="non_technical">{{ dept }}</button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="grid-3" id="rolesListContainer" style="max-height: 440px; overflow-y: auto; padding-right: 0.35rem;">
+          {% for role in technical_roles %}
+            <label class="role-select-card" data-category="technical" data-department="{{ role.department|lower }}" data-name="{{ role.name|lower }}" style="cursor: pointer;">
+              <input type="radio" name="job_role" value="{{ role.id }}" {% if selected_role_id == role.id %}checked{% endif %} style="display: none;">
+              <div class="role-card-inner">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.45rem;">
+                  <i class="{{ role.icon_class }}" style="font-size: 1.4rem; color: var(--primary);"></i>
+                  <span class="dept-tag-mini">{{ role.department|truncatechars:22 }}</span>
+                </div>
+                <h4 style="font-size: 0.98rem; margin-bottom: 0.25rem;">{{ role.name }}</h4>
+                <p style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.4;">{{ role.description|truncatewords:10 }}</p>
+              </div>
+            </label>
+          {% endfor %}
+
+          {% for role in non_technical_roles %}
+            <label class="role-select-card" data-category="non_technical" data-department="{{ role.department|lower }}" data-name="{{ role.name|lower }}" style="cursor: pointer;">
+              <input type="radio" name="job_role" value="{{ role.id }}" {% if selected_role_id == role.id %}checked{% endif %} style="display: none;">
+              <div class="role-card-inner">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.45rem;">
+                  <i class="{{ role.icon_class }}" style="font-size: 1.4rem; color: var(--gold);"></i>
+                  <span class="dept-tag-mini non-tech">{{ role.department|truncatechars:22 }}</span>
+                </div>
+                <h4 style="font-size: 0.98rem; margin-bottom: 0.25rem;">{{ role.name }}</h4>
+                <p style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.4;">{{ role.description|truncatewords:10 }}</p>
+              </div>
+            </label>
+          {% endfor %}
+
+          {% for role in mixed_roles %}
+            <label class="role-select-card" data-category="mixed" data-department="{{ role.department|lower }}" data-name="{{ role.name|lower }}" style="cursor: pointer;">
+              <input type="radio" name="job_role" value="{{ role.id }}" {% if selected_role_id == role.id %}checked{% endif %} style="display: none;">
+              <div class="role-card-inner">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.45rem;">
+                  <i class="{{ role.icon_class }}" style="font-size: 1.4rem; color: var(--secondary);"></i>
+                  <span class="dept-tag-mini">{{ role.department|truncatechars:22 }}</span>
+                </div>
+                <h4 style="font-size: 0.98rem; margin-bottom: 0.25rem;">{{ role.name }}</h4>
+                <p style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.4;">{{ role.description|truncatewords:10 }}</p>
+              </div>
+            </label>
+          {% endfor %}
+        </div>
+
+        <div class="wizard-nav-actions">
+          <button type="button" class="btn btn-outline" onclick="goToStep(1)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+          <button type="button" class="btn btn-primary btn-lg" onclick="goToStep(3)">Continue to Role Skills <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Role-Matched Skills Multi-Select -->
+      <div class="wizard-step card wizard-card" id="wizardStep3" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.5rem;">
+          <div>
+            <h3 class="wizard-step-title" style="margin-bottom: 0.25rem;">
+              <i class="fa-solid fa-tags"></i> Step 3: Select Skills to Be Tested On
+            </h3>
+            <p class="wizard-step-subtitle" style="margin-bottom: 0;">
+              Recommended skills for <strong id="skillsRoleLabel" style="color: var(--secondary);">your selected role</strong> are highlighted first. Toggle any skills you want DeviX to focus on.
+            </p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="selectRecommendedSkillsOnly()">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Reset to Role Defaults
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearAllSkills()">
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <!-- Search Skills -->
+        <div style="margin: 1.15rem 0 1.25rem; position: relative;">
+          <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 0.95rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+          <input type="text" id="skillSearchInput" class="form-control" style="padding-left: 2.5rem;" placeholder="Search skills (e.g. Python, React, SQL, Tally, GST, Excel, HR, Sales)...">
+        </div>
+
+        <!-- Recommended Skills Group -->
+        <div id="recommendedSkillsWrap" style="margin-bottom: 1.5rem; background: rgba(6, 182, 212, 0.06); border: 1px solid rgba(6, 182, 212, 0.25); border-radius: 12px; padding: 1rem;">
+          <span style="display: block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--secondary); margin-bottom: 0.75rem;">
+            <i class="fa-solid fa-star"></i> Recommended Core Skills for This Role
+          </span>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;" id="recommendedSkillsContainer"></div>
+        </div>
+
+        <!-- Other Available Skills Group -->
+        <div>
+          <span style="display: block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 0.75rem;">
+            <i class="fa-solid fa-layer-group"></i> All Additional Technical &amp; Non-Technical Skills
+          </span>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; max-height: 280px; overflow-y: auto; padding-right: 0.25rem;" id="skillsListContainer">
+            {% for skill in all_skills %}
+              <label class="skill-select-pill" data-skill-id="{{ skill.id }}" data-name="{{ skill.name|lower }}" data-category="{{ skill.category }}">
+                <input type="checkbox" name="skills" value="{{ skill.id }}" class="skill-checkbox">
+                <span>{{ skill.name }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="wizard-nav-actions">
+          <button type="button" class="btn btn-outline" onclick="goToStep(2)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+          <button type="button" class="btn btn-primary btn-lg" onclick="validateSkillsAndGoToStep4()">Continue to Resume &amp; Voice <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- STEP 4: Experience, Resume Context, Gemini API & Pre-Start Voice Selection -->
+      <div class="wizard-step card wizard-card" id="wizardStep4" style="display: none;">
+        <h3 class="wizard-step-title">
+          <i class="fa-solid fa-file-lines"></i> Step 4: Resume, Preferences &amp; Interviewer Voice
+        </h3>
+        <p class="wizard-step-subtitle">
+          Attach your resume so DeviX asks targeted questions on your actual projects and experience. Choose your interviewer voice now (voice is locked once the live call starts).
+        </p>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Experience Track</label>
+            <select name="experience_level" class="form-control">
+              <option value="fresher">Fresher / Entry Level (0 Years)</option>
+              <option value="0-1">0 - 1 Years</option>
+              <option value="1-3" selected>1 - 3 Years (Junior / Mid)</option>
+              <option value="3-5">3 - 5 Years (Mid / Senior)</option>
+              <option value="5+">5+ Years (Lead / Principal)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Interview Difficulty</label>
+            <select name="difficulty" class="form-control">
+              <option value="beginner">Beginner (Core Fundamentals &amp; Definitions)</option>
+              <option value="intermediate" selected>Intermediate (Realistic Industry Standard)</option>
+              <option value="advanced">Advanced (Deep Dive, Architecture &amp; Scenarios)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Interview Language</label>
+            <select name="language" class="form-control">
+              <option value="en" selected>English</option>
+              <option value="hi">Hindi</option>
+              <option value="hinglish">Hinglish (Bilingual English-Hindi)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Interview Duration</label>
+            <select name="duration_minutes" class="form-control">
+              <option value="15">15 Minutes (Express Mock &middot; 5 Questions)</option>
+              <option value="30" selected>30 Minutes (Standard Comprehensive &middot; 9 Questions)</option>
+              <option value="45">45 Minutes (In-depth Panel &middot; 14 Questions)</option>
+              <option value="60">60 Minutes (Full Loop Simulation &middot; 18 Questions)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Target Company or Industry (Optional)</label>
+          <input type="text" name="target_company" class="form-control" placeholder="e.g. Google, TCS, Deloitte, HDFC Bank, FinTech Startup">
+        </div>
+
+        <!-- Resume Integration Box -->
+        <div style="background: rgba(6, 182, 212, 0.05); border: 1px solid rgba(6, 182, 212, 0.25); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.35rem;">
+          <h4 style="font-size: 1rem; color: var(--secondary); margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-file-waveform"></i> Resume &amp; Project Context (Used Directly for Questions)
+          </h4>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem;">
+            DeviX parses your resume and asks follow-up questions directly on your projects, tools, and work history.
+          </p>
+
+          {% if saved_resumes %}
+          <div class="form-group">
+            <label class="form-label">Use a Saved DeviX AI Resume</label>
+            <select name="selected_resume_id" class="form-control">
+              <option value="">-- None / Upload File Below --</option>
+              {% for r in saved_resumes %}
+                <option value="{{ r.id }}">{{ r.title }} ({{ r.target_role }} &middot; ATS {{ r.ats_score }}%)</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% endif %}
+
+          <div class="form-group">
+            <label class="form-label">Upload Resume File (PDF, DOCX, or TXT)</label>
+            <input type="file" name="resume_file" id="resumeFileInput" class="form-control" accept=".pdf,.doc,.docx,.txt">
+            {% if profile.resume %}
+              <label style="display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.82rem; color: var(--secondary); cursor: pointer;">
+                <input type="checkbox" name="use_profile_resume" checked>
+                Use my saved Profile Resume if no new file is selected
+              </label>
+            {% endif %}
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Key Projects / Experience Highlights (Optional)</label>
+            <textarea name="project_details" class="form-control" rows="3" placeholder="Briefly describe 1-2 projects, internships, or achievements you want DeviX to ask about..."></textarea>
+          </div>
+        </div>
+
+        <!-- Google Gemini Free API Status / Optional Personal Key -->
+        <div style="background: rgba(139, 92, 246, 0.07); border: 1px solid rgba(139, 92, 246, 0.25); border-radius: 12px; padding: 1.1rem 1.25rem; margin-bottom: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <i class="fa-solid fa-sparkles" style="color: #c4b5fd;"></i>
+              <strong style="font-size: 0.92rem; color: #f8fafc;">Google Gemini Free AI Engine</strong>
+            </div>
+            {% if has_gemini_configured %}
+              <span class="role-badge" style="font-size: 0.72rem; padding: 0.18rem 0.65rem; background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7;">
+                <i class="fa-solid fa-circle-check"></i> Gemini API Connected
+              </span>
+            {% else %}
+              <span class="role-badge" style="font-size: 0.72rem; padding: 0.18rem 0.65rem; background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d;">
+                <i class="fa-solid fa-key"></i> Optional: Add Free Gemini Key
+              </span>
+            {% endif %}
+          </div>
+          <details style="margin-top: 0.65rem;">
+            <summary style="font-size: 0.8rem; color: #c4b5fd; cursor: pointer;">
+              {% if has_gemini_configured %}Override with personal Gemini Free API Key (optional){% else %}Paste a free Google AI Studio Gemini API key to enable live LLM Q&amp;A{% endif %}
+            </summary>
+            <div style="margin-top: 0.75rem;">
+              <input type="password" name="personal_gemini_key" class="form-control" placeholder="AIza... (Get a free key at aistudio.google.com)">
+              <div class="form-text">Saved securely to your profile for personalized Gemini questions &amp; rubric evaluation.</div>
+            </div>
+          </details>
+        </div>
+
+        <!-- DeviX Voice Persona Selection (Choose BEFORE starting interview) -->
+        <div style="margin-top: 1.5rem; margin-bottom: 1.5rem; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
+            <label class="form-label" style="font-size: 1.1rem; color: var(--secondary); margin-bottom: 0;">
+              <i class="fa-solid fa-microphone-lines"></i> Choose Interviewer Voice (Selected Before Starting)
+            </label>
+            <span style="font-size: 0.78rem; color: var(--text-muted);"><i class="fa-solid fa-lock"></i> Locked during active interview</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.15rem;">
+            Preview and pick who conducts your session before entering the live interview room:
+          </p>
+
+          <div class="grid-3" style="gap: 1rem;">
+            <label class="voice-card-select" style="cursor: pointer; position: relative;">
+              <input type="radio" name="voice_persona" value="ananya" {% if profile.preferred_voice == 'ananya' or not profile.preferred_voice %}checked{% endif %} class="voice-persona-radio" style="position: absolute; top: 12px; right: 12px;">
+              <div class="voice-card-body">
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                  <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #f472b6, #ec4899); display: flex; align-items: center; justify-content: center; font-size: 1.15rem; color: #fff;"><i class="fa-solid fa-user-tie"></i></div>
+                  <div>
+                    <strong style="color: #fbcfe8; font-size: 0.95rem; display: block;">Ananya</strong>
+                    <span style="font-size: 0.72rem; color: #f472b6; font-weight: 600;">Soft Indian Voice</span>
+                  </div>
+                </div>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.75rem; line-height: 1.35;">Gentle, polite cadence that keeps the interview calm and conversational.</p>
+                <button type="button" class="btn btn-outline btn-sm voice-preview-btn" data-persona="ananya" style="width: 100%; font-size: 0.78rem; padding: 0.35rem 0.5rem;">
+                  <i class="fa-solid fa-volume-high"></i> Preview Ananya
+                </button>
+              </div>
+            </label>
+
+            <label class="voice-card-select" style="cursor: pointer; position: relative;">
+              <input type="radio" name="voice_persona" value="priya" {% if profile.preferred_voice == 'priya' %}checked{% endif %} class="voice-persona-radio" style="position: absolute; top: 12px; right: 12px;">
+              <div class="voice-card-body">
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                  <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #06b6d4, #3b82f6); display: flex; align-items: center; justify-content: center; font-size: 1.15rem; color: #fff;"><i class="fa-solid fa-bolt"></i></div>
+                  <div>
+                    <strong style="color: #bae6fd; font-size: 0.95rem; display: block;">Priya</strong>
+                    <span style="font-size: 0.72rem; color: #38bdf8; font-weight: 600;">Energetic Recruiter</span>
+                  </div>
+                </div>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.75rem; line-height: 1.35;">Upbeat, energetic recruiter pacing for fast technical and business rounds.</p>
+                <button type="button" class="btn btn-outline btn-sm voice-preview-btn" data-persona="priya" style="width: 100%; font-size: 0.78rem; padding: 0.35rem 0.5rem;">
+                  <i class="fa-solid fa-volume-high"></i> Preview Priya
+                </button>
+              </div>
+            </label>
+
+            <label class="voice-card-select" style="cursor: pointer; position: relative;">
+              <input type="radio" name="voice_persona" value="heera" {% if profile.preferred_voice == 'heera' %}checked{% endif %} class="voice-persona-radio" style="position: absolute; top: 12px; right: 12px;">
+              <div class="voice-card-body">
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                  <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #d97706); display: flex; align-items: center; justify-content: center; font-size: 1.15rem; color: #fff;"><i class="fa-solid fa-briefcase"></i></div>
+                  <div>
+                    <strong style="color: #fde68a; font-size: 0.95rem; display: block;">Heera</strong>
+                    <span style="font-size: 0.72rem; color: #fbbf24; font-weight: 600;">Corporate Lead</span>
+                  </div>
+                </div>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.75rem; line-height: 1.35;">Articulate, poised corporate panel lead with clear balanced pacing.</p>
+                <button type="button" class="btn btn-outline btn-sm voice-preview-btn" data-persona="heera" style="width: 100%; font-size: 0.78rem; padding: 0.35rem 0.5rem;">
+                  <i class="fa-solid fa-volume-high"></i> Preview Heera
+                </button>
+              </div>
+            </label>
+
+            <label class="voice-card-select" style="cursor: pointer; position: relative;">
+              <input type="radio" name="voice_persona" value="kavya" {% if profile.preferred_voice == 'kavya' %}checked{% endif %} class="voice-persona-radio" style="position: absolute; top: 12px; right: 12px;">
+              <div class="voice-card-body">
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                  <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #059669); display: flex; align-items: center; justify-content: center; font-size: 1.15rem; color: #fff;"><i class="fa-solid fa-leaf"></i></div>
+                  <div>
+                    <strong style="color: #bbf7d0; font-size: 0.95rem; display: block;">Kavya</strong>
+                    <span style="font-size: 0.72rem; color: #4ade80; font-weight: 600;">Calm Mentor</span>
+                  </div>
+                </div>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.75rem; line-height: 1.35;">Supportive mentor pacing with reassuring pauses ideal for freshers.</p>
+                <button type="button" class="btn btn-outline btn-sm voice-preview-btn" data-persona="kavya" style="width: 100%; font-size: 0.78rem; padding: 0.35rem 0.5rem;">
+                  <i class="fa-solid fa-volume-high"></i> Preview Kavya
+                </button>
+              </div>
+            </label>
+
+            <label class="voice-card-select" style="cursor: pointer; position: relative;">
+              <input type="radio" name="voice_persona" value="aria" {% if profile.preferred_voice == 'aria' %}checked{% endif %} class="voice-persona-radio" style="position: absolute; top: 12px; right: 12px;">
+              <div class="voice-card-body">
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                  <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #8b5cf6, #6366f1); display: flex; align-items: center; justify-content: center; font-size: 1.15rem; color: #fff;"><i class="fa-solid fa-globe"></i></div>
+                  <div>
+                    <strong style="color: #e9d5ff; font-size: 0.95rem; display: block;">Aria / Jenny</strong>
+                    <span style="font-size: 0.72rem; color: #c084fc; font-weight: 600;">Global Studio Voice</span>
+                  </div>
+                </div>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.75rem; line-height: 1.35;">Modern international studio voice with crisp broadcast clarity.</p>
+                <button type="button" class="btn btn-outline btn-sm voice-preview-btn" data-persona="aria" style="width: 100%; font-size: 0.78rem; padding: 0.35rem 0.5rem;">
+                  <i class="fa-solid fa-volume-high"></i> Preview Aria
+                </button>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="wizard-nav-actions">
+          <button type="button" class="btn btn-outline" onclick="goToStep(3)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+          <button type="button" class="btn btn-primary btn-lg" onclick="populateSummaryAndGoToStep5()">Review &amp; Confirm <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- STEP 5: Confirmation Summary -->
+      <div class="wizard-step card wizard-card" id="wizardStep5" style="display: none;">
+        <h3 class="wizard-step-title">
+          <i class="fa-solid fa-clipboard-check"></i> Step 5: Review Configuration Summary
+        </h3>
+        <p class="wizard-step-subtitle">
+          Verify your parameters. DeviX will generate personalized HR, Skill, Resume/Project, and Behavioral questions.
+        </p>
+
+        <div class="card" style="background: var(--bg-secondary); padding: 1.5rem; margin-bottom: 1.5rem;">
+          <div class="grid-2" style="gap: 1.25rem;">
+            <div>
+              <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Target Role &amp; Department</span>
+              <strong style="font-size: 1.08rem; color: var(--text-main);" id="summaryRoleText">Loading...</strong>
+            </div>
+            <div>
+              <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Interview Track</span>
+              <strong style="font-size: 1.08rem; color: var(--secondary);" id="summaryCategoryText">Technical</strong>
+            </div>
+            <div>
+              <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Difficulty &amp; Experience</span>
+              <strong style="font-size: 0.98rem; color: var(--gold);" id="summaryDiffText">Intermediate &middot; 1-3 Years</strong>
+            </div>
+            <div>
+              <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Duration &amp; Language</span>
+              <strong style="font-size: 0.98rem; color: var(--text-main);" id="summaryDurationText">30 Mins &middot; English</strong>
+            </div>
+            <div>
+              <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Interviewer Voice (Pre-Locked)</span>
+              <strong style="font-size: 0.98rem; color: #f472b6;" id="summaryVoiceText">Ananya</strong>
+            </div>
+            <div>
+              <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Resume &amp; Project Context</span>
+              <strong style="font-size: 0.98rem; color: #6ee7b7;" id="summaryResumeText">Configured</strong>
+            </div>
+          </div>
+
+          <div style="margin-top: 1.25rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+            <span style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 0.5rem;">Selected Skills (Questions Scoped Strictly to These)</span>
+            <div id="summarySkillsPills" style="display: flex; flex-wrap: wrap; gap: 0.5rem;"></div>
+          </div>
+        </div>
+
+        <div class="wizard-nav-actions">
+          <button type="button" class="btn btn-outline" onclick="goToStep(4)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+          <button type="submit" id="launchInterviewBtn" class="btn btn-primary btn-lg" style="box-shadow: 0 0 25px var(--primary-glow);">
+            <i class="fa-solid fa-rocket"></i> Launch DeviX AI Interview
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .wizard-card {
+    padding: 2.25rem;
+  }
+  .wizard-step-title {
+    font-size: 1.3rem;
+    margin-bottom: 0.45rem;
+    color: var(--secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .wizard-step-subtitle {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+  .wizard-nav-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+  .step-indicator {
+    padding: 0.42rem 0.95rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: var(--transition);
+    cursor: pointer;
+  }
+  .step-indicator.active {
+    background: rgba(139, 92, 246, 0.22);
+    border-color: var(--primary);
+    color: #c4b5fd;
+  }
+  .dept-pill {
+    padding: 0.32rem 0.75rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .dept-pill.active, .dept-pill:hover {
+    background: rgba(6, 182, 212, 0.16);
+    border-color: var(--secondary);
+    color: #a5f3fc;
+  }
+  .dept-tag-mini {
+    font-size: 0.68rem;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    background: rgba(139, 92, 246, 0.15);
+    color: #c4b5fd;
+    font-weight: 600;
+  }
+  .dept-tag-mini.non-tech {
+    background: rgba(251, 191, 36, 0.15);
+    color: #fde68a;
+  }
+  .choice-card .card-inner {
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.65rem 1.2rem;
+    text-align: center;
+    background: var(--bg-card);
+    transition: var(--transition);
+    height: 100%;
+  }
+  .choice-card input:checked + .card-inner {
+    border-color: var(--primary);
+    background: rgba(139, 92, 246, 0.15);
+    box-shadow: 0 0 20px var(--primary-glow);
+  }
+  .role-select-card .role-card-inner {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    background: var(--bg-card);
+    transition: var(--transition);
+    height: 100%;
+  }
+  .role-select-card input:checked + .role-card-inner {
+    border-color: var(--secondary);
+    background: rgba(6, 182, 212, 0.12);
+    box-shadow: 0 0 14px rgba(6, 182, 212, 0.2);
+  }
+  .skill-select-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    cursor: pointer;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    transition: var(--transition);
+  }
+  .skill-select-pill:has(input:checked) {
+    border-color: var(--primary);
+    background: rgba(139, 92, 246, 0.22);
+    color: #fff;
+  }
+  .voice-card-select .voice-card-body {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.1rem;
+    background: var(--bg-card);
+    transition: var(--transition);
+    height: 100%;
+  }
+  .voice-card-select:has(input:checked) .voice-card-body {
+    border-color: #f472b6;
+    background: rgba(244, 114, 182, 0.12);
+    box-shadow: 0 0 18px rgba(244, 114, 182, 0.25);
+  }
+  @media (max-width: 768px) {
+    .wizard-card {
+      padding: 1.35rem 1.05rem;
+    }
+    .wizard-nav-actions .btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const ROLE_SKILL_MAP = {{ role_skill_map_json|safe }};
+  let currentStep = 1;
+  let activeDeptFilter = 'all';
+
+  function getSelectedCategory() {
+    const checked = document.querySelector('input[name="category"]:checked');
+    return checked ? checked.value : 'technical';
+  }
+
+  function filterRolesAndDepartments() {
+    const cat = getSelectedCategory();
+    const query = (document.getElementById('roleSearchInput')?.value || '').toLowerCase().trim();
+
+    // Show matching department pills
+    document.querySelectorAll('.dept-pill').forEach(btn => {
+      const btnCat = btn.dataset.cat;
+      if (btn.dataset.dept === 'all' || cat === 'mixed' || !btnCat || btnCat === cat) {
+        btn.style.display = 'inline-block';
+      } else {
+        btn.style.display = 'none';
+        if (btn.classList.contains('active')) {
+          activeDeptFilter = 'all';
+          btn.classList.remove('active');
+          document.querySelector('.dept-pill[data-dept="all"]')?.classList.add('active');
+        }
+      }
+    });
+
+    let firstVisibleRadio = null;
+    let checkedStillVisible = false;
+
+    document.querySelectorAll('.role-select-card').forEach(card => {
+      const cardCat = card.dataset.category;
+      const cardDept = card.dataset.department || '';
+      const cardName = card.dataset.name || '';
+
+      const catMatch = (cat === 'mixed') || (cardCat === cat);
+      const deptMatch = (activeDeptFilter === 'all') || (cardDept === activeDeptFilter);
+      const searchMatch = !query || cardName.includes(query) || cardDept.includes(query);
+
+      const visible = catMatch && deptMatch && searchMatch;
+      card.style.display = visible ? 'block' : 'none';
+
+      const radio = card.querySelector('input[type="radio"]');
+      if (visible) {
+        if (!firstVisibleRadio) firstVisibleRadio = radio;
+        if (radio && radio.checked) checkedStillVisible = true;
+      }
+    });
+
+    if (!checkedStillVisible && firstVisibleRadio) {
+      firstVisibleRadio.checked = true;
+      syncSkillsForSelectedRole(true);
+    }
+  }
+
+  function syncSkillsForSelectedRole(autoCheckDefaults = true) {
+    const roleRadio = document.querySelector('input[name="job_role"]:checked');
+    const roleId = roleRadio ? roleRadio.value : null;
+    const roleCard = roleRadio ? roleRadio.closest('.role-select-card') : null;
+    const roleName = roleCard ? roleCard.querySelector('h4').innerText : 'Selected Role';
+
+    const labelEl = document.getElementById('skillsRoleLabel');
+    if (labelEl) labelEl.innerText = roleName;
+
+    const recommendedIds = new Set((ROLE_SKILL_MAP[roleId] || []).map(String));
+    const recContainer = document.getElementById('recommendedSkillsContainer');
+    const allContainer = document.getElementById('skillsListContainer');
+    const recWrap = document.getElementById('recommendedSkillsWrap');
+
+    if (!recContainer || !allContainer) return;
+
+    // Move all pills back first so ordering stays clean
+    const allPills = Array.from(document.querySelectorAll('.skill-select-pill'));
+    allPills.forEach(pill => {
+      const sid = String(pill.dataset.skillId);
+      const chk = pill.querySelector('.skill-checkbox');
+      if (autoCheckDefaults) {
+        chk.checked = recommendedIds.has(sid);
+      }
+      if (recommendedIds.has(sid)) {
+        recContainer.appendChild(pill);
+      } else {
+        allContainer.appendChild(pill);
+      }
+    });
+
+    if (recWrap) {
+      recWrap.style.display = recommendedIds.size > 0 ? 'block' : 'none';
+    }
+  }
+
+  function selectRecommendedSkillsOnly() {
+    syncSkillsForSelectedRole(true);
+  }
+
+  function clearAllSkills() {
+    document.querySelectorAll('.skill-checkbox').forEach(c => c.checked = false);
+  }
+
+  function validateSkillsAndGoToStep4() {
+    const checkedCount = document.querySelectorAll('.skill-checkbox:checked').length;
+    if (checkedCount === 0) {
+      alert("Please select at least 1 skill so DeviX can tailor your interview questions.");
+      return;
+    }
+    goToStep(4);
+  }
+
+  function goToStep(step) {
+    if (step === 2) {
+      filterRolesAndDepartments();
+    }
+    if (step === 3 && currentStep < 3) {
+      // Ensure role-mapped skills are synced when arriving at Step 3
+      const checkedCount = document.querySelectorAll('.skill-checkbox:checked').length;
+      if (checkedCount === 0) {
+        syncSkillsForSelectedRole(true);
+      }
+    }
+
+    document.querySelectorAll('.wizard-step').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.step-indicator').forEach(el => el.classList.remove('active'));
+
+    const targetStep = document.getElementById(`wizardStep${step}`);
+    if (targetStep) targetStep.style.display = 'block';
+
+    for (let i = 1; i <= step; i++) {
+      const pill = document.getElementById(`stepPill${i}`);
+      if (pill) pill.classList.add('active');
+    }
+    currentStep = step;
+    window.scrollTo({ top: 90, behavior: 'smooth' });
+  }
+
+  // Category radio change -> re-filter roles
+  document.querySelectorAll('.category-radio').forEach(radio => {
+    radio.addEventListener('change', () => {
+      activeDeptFilter = 'all';
+      filterRolesAndDepartments();
+    });
+  });
+
+  // Department filter clicks
+  document.querySelectorAll('.dept-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.dept-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeDeptFilter = btn.dataset.dept;
+      filterRolesAndDepartments();
+    });
+  });
+
+  // Role radio change -> update recommended skills immediately
+  document.querySelectorAll('input[name="job_role"]').forEach(radio => {
+    radio.addEventListener('change', () => syncSkillsForSelectedRole(true));
+  });
+
+  // Role & Skill live search
+  document.getElementById('roleSearchInput')?.addEventListener('input', filterRolesAndDepartments);
+  document.getElementById('skillSearchInput')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase().trim();
+    document.querySelectorAll('.skill-select-pill').forEach(pill => {
+      const name = pill.dataset.name || '';
+      pill.style.display = name.includes(q) ? 'inline-flex' : 'none';
+    });
+  });
+
+  // Voice Persona Preview
+  const personaVoices = {
+    ananya: { text: "Hello! I am Ananya. I will be your interviewer today with a soft, gentle Indian voice. Let's do great together!", pitch: 1.22, rate: 0.92, kw: ['heera', 'neerja', 'swara', 'india', 'en-in', 'hi-in'] },
+    priya: { text: "Hey there! I am Priya. Ready for an energetic, fast-paced interview? Let's get started!", pitch: 1.28, rate: 0.98, kw: ['neerja', 'priya', 'swara', 'india', 'en-in', 'hi-in'] },
+    heera: { text: "Greetings. I am Heera. Let us review your experience, domain skills, and practical depth.", pitch: 1.15, rate: 0.94, kw: ['heera', 'india', 'en-in', 'hi-in'] },
+    kavya: { text: "Welcome! I am Kavya. Remember, this interview is for your learning and growth. Take your time.", pitch: 1.10, rate: 0.88, kw: ['swara', 'neerja', 'kavya', 'india', 'en-in', 'hi-in'] },
+    aria: { text: "Hello candidate! I am Aria from DeviX. Welcome to your personalized interview evaluation session.", pitch: 1.20, rate: 0.95, kw: ['heera', 'neerja', 'india', 'en-in', 'jenny', 'aria'] }
+  };
+
+  let activePreviewAudio = null;
+  document.querySelectorAll('.voice-preview-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const pKey = this.dataset.persona;
+      const p = personaVoices[pKey];
+      if (!p) return;
+
+      const originalHtml = this.innerHTML;
+      this.innerHTML = '<i class="fa-solid fa-volume-high fa-beat" style="color: #38bdf8;"></i> Playing...';
+      this.disabled = true;
+
+      if (activePreviewAudio) { try { activePreviewAudio.pause(); } catch(err) {} activePreviewAudio = null; }
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch(err) {} }
+
+      const restoreBtn = () => { this.innerHTML = originalHtml; this.disabled = false; };
+      const audioUrl = `/interview/api/tts/?text=${encodeURIComponent(p.text)}&voice=${encodeURIComponent(pKey)}`;
+      const audio = new Audio(audioUrl);
+      activePreviewAudio = audio;
+      audio.playbackRate = p.rate || 1.0;
+
+      audio.onended = () => { activePreviewAudio = null; restoreBtn(); };
+      audio.onerror = () => {
+        if ('speechSynthesis' in window) {
+          const utter = new SpeechSynthesisUtterance(p.text);
+          utter.lang = 'en-IN';
+          utter.pitch = p.pitch;
+          utter.rate = p.rate;
+          const allVoices = window.speechSynthesis.getVoices();
+          let matched = null;
+          for (const kw of p.kw) {
+            matched = allVoices.find(v => v.name.toLowerCase().includes(kw) || v.lang.toLowerCase().includes(kw));
+            if (matched) break;
+          }
+          if (matched) utter.voice = matched;
+          utter.onend = restoreBtn;
+          utter.onerror = restoreBtn;
+          window.speechSynthesis.speak(utter);
+        } else {
+          restoreBtn();
+        }
+      };
+      const playPromise = audio.play();
+      if (playPromise !== undefined) playPromise.catch(() => audio.onerror());
+    });
+  });
+
+  function populateSummaryAndGoToStep5() {
+    const roleRadio = document.querySelector('input[name="job_role"]:checked');
+    const roleCard = roleRadio ? roleRadio.closest('.role-select-card') : null;
+    const roleName = roleCard ? roleCard.querySelector('h4').innerText : "Selected Role";
+    const deptName = roleCard ? (roleCard.querySelector('.dept-tag-mini')?.innerText || '') : '';
+    document.getElementById('summaryRoleText').innerText = deptName ? `${roleName} (${deptName})` : roleName;
+
+    const catRadio = document.querySelector('input[name="category"]:checked');
+    document.getElementById('summaryCategoryText').innerText = catRadio ? catRadio.value.replace('_', ' ').toUpperCase() : "TECHNICAL";
+
+    const diff = document.querySelector('select[name="difficulty"]').value;
+    const exp = document.querySelector('select[name="experience_level"]').value;
+    document.getElementById('summaryDiffText').innerText = `${diff.toUpperCase()} · ${exp.toUpperCase()} TRACK`;
+
+    const dur = document.querySelector('select[name="duration_minutes"]').value;
+    const lang = document.querySelector('select[name="language"]').value;
+    document.getElementById('summaryDurationText').innerText = `${dur} MINS · ${lang.toUpperCase()}`;
+
+    const voiceRadio = document.querySelector('input[name="voice_persona"]:checked');
+    const voiceCard = voiceRadio ? voiceRadio.closest('.voice-card-select') : null;
+    const voiceName = voiceCard ? voiceCard.querySelector('strong').innerText + ' · ' + voiceCard.querySelector('span').innerText : "Ananya · Soft Indian Voice";
+    document.getElementById('summaryVoiceText').innerText = voiceName;
+
+    // Resume summary
+    const savedSel = document.querySelector('select[name="selected_resume_id"]');
+    const fileInput = document.getElementById('resumeFileInput');
+    const projTxt = document.querySelector('textarea[name="project_details"]')?.value?.trim();
+    let resumeLabel = "Role & Skills Scoped";
+    if (fileInput && fileInput.files && fileInput.files.length > 0) {
+      resumeLabel = `Uploaded: ${fileInput.files[0].name}`;
+    } else if (savedSel && savedSel.value) {
+      resumeLabel = savedSel.options[savedSel.selectedIndex].text;
+    } else if (projTxt) {
+      resumeLabel = "Custom Project Notes Added";
+    }
+    document.getElementById('summaryResumeText').innerText = resumeLabel;
+
+    // Selected skills
+    const skillsContainer = document.getElementById('summarySkillsPills');
+    skillsContainer.innerHTML = "";
+    document.querySelectorAll('.skill-checkbox:checked').forEach(chk => {
+      const span = chk.closest('label').querySelector('span');
+      const badge = document.createElement('span');
+      badge.className = 'role-badge';
+      badge.style.fontSize = '0.78rem';
+      badge.innerText = span ? span.innerText : "Skill";
+      skillsContainer.appendChild(badge);
+    });
+
+    goToStep(5);
+  }
+
+  document.getElementById('interviewWizardForm')?.addEventListener('submit', () => {
+    const btn = document.getElementById('launchInterviewBtn');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Preparing Personalized Questions...';
+    }
+  });
+
+  // Initial sync on page load
+  document.addEventListener('DOMContentLoaded', () => {
+    filterRolesAndDepartments();
+    syncSkillsForSelectedRole(true);
+  });
+</script>
+{% endblock %}

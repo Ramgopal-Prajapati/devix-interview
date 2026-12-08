@@ -1,0 +1,75 @@
+{% extends 'mainadmin/admin_base.html' %}
+{% block title %}Question Bank - DeviX Control{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+  <div>
+    <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 0.25rem;">Question Bank Repository</h1>
+    <p style="color: var(--text-muted); font-size: 0.92rem;">Manage reusable interview questions, reference answers, and grading rubrics.</p>
+  </div>
+
+  <a href="{% url 'mainadmin_question_create' %}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> Add New Question
+  </a>
+</div>
+
+<!-- Section Filters -->
+<div class="card" style="padding: 1.25rem; margin-bottom: 1.5rem;">
+  <form method="get" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+    <label class="form-label" style="margin-bottom: 0;">Filter Section:</label>
+    <select name="section" class="form-control" style="width: auto; min-width: 200px;" onchange="this.form.submit()">
+      <option value="">All 6 Sections</option>
+      <option value="hr" {% if sec_filter == 'hr' %}selected{% endif %}>HR and Introduction</option>
+      <option value="technical" {% if sec_filter == 'technical' %}selected{% endif %}>Selected Technical Skills</option>
+      <option value="role_specific" {% if sec_filter == 'role_specific' %}selected{% endif %}>Job-Role Specific</option>
+      <option value="projects" {% if sec_filter == 'projects' %}selected{% endif %}>Projects & Practical</option>
+      <option value="behavioral" {% if sec_filter == 'behavioral' %}selected{% endif %}>General Knowledge & Behavioral</option>
+      <option value="practical" {% if sec_filter == 'practical' %}selected{% endif %}>Practical Task / Coding</option>
+    </select>
+    {% if sec_filter %}
+      <a href="{% url 'mainadmin_questions' %}" class="btn btn-outline btn-sm">Clear Filter</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Questions Table -->
+<div class="card" style="padding: 0; overflow-x: auto;">
+  <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: left;">
+    <thead>
+      <tr style="background: var(--bg-secondary); border-bottom: 1px solid var(--border); color: var(--text-muted);">
+        <th style="padding: 1rem 1.25rem;">ID</th>
+        <th style="padding: 1rem 1.25rem;">Question Text</th>
+        <th style="padding: 1rem 1.25rem;">Section</th>
+        <th style="padding: 1rem 1.25rem;">Role / Stack</th>
+        <th style="padding: 1rem 1.25rem;">Difficulty</th>
+        <th style="padding: 1rem 1.25rem;">Type</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for q in questions %}
+        <tr style="border-bottom: 1px solid var(--border);">
+          <td style="padding: 1rem 1.25rem; font-weight: 700;">#{{ q.id }}</td>
+          <td style="padding: 1rem 1.25rem; max-width: 400px;">
+            <strong>{{ q.question_text }}</strong>
+            <span style="display: block; font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">
+              {{ q.expected_answer|truncatewords:14 }}
+            </span>
+          </td>
+          <td style="padding: 1rem 1.25rem;">
+            <span class="role-badge" style="font-size: 0.72rem;">{{ q.get_section_type_display }}</span>
+          </td>
+          <td style="padding: 1rem 1.25rem; color: var(--secondary);">
+            {{ q.job_role.name|default:"General / Core" }}
+          </td>
+          <td style="padding: 1rem 1.25rem; text-transform: capitalize;">{{ q.difficulty }}</td>
+          <td style="padding: 1rem 1.25rem; text-transform: capitalize;">{{ q.question_type }}</td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="6" style="padding: 2.5rem; text-align: center; color: var(--text-muted);">No questions found in this category.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

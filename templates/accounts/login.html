@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Sign In - {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+  <div class="container" style="max-width: 480px;">
+    <div class="card" style="padding: 2.75rem;">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <div class="brand-icon" style="margin: 0 auto 1rem; width: 48px; height: 48px; font-size: 1.4rem;">
+          <i class="fa-solid fa-right-to-bracket"></i>
+        </div>
+        <h1 style="font-size: 1.85rem; margin-bottom: 0.5rem;">Welcome Back</h1>
+        <p style="color: var(--text-secondary); font-size: 0.92rem;">
+          Log in with your email address to continue your interview practice.
+        </p>
+      </div>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">
+            {% for error in form.non_field_errors %}
+              <p>{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          {{ form.email }}
+          {% if form.email.errors %}
+            <div class="form-text" style="color: var(--danger);">{{ form.email.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+            <label class="form-label" style="margin-bottom: 0;">Password</label>
+            <a href="{% url 'forgot_password' %}" style="font-size: 0.8rem; color: var(--secondary); text-decoration: none;">Forgot Password?</a>
+          </div>
+          {{ form.password }}
+          {% if form.password.errors %}
+            <div class="form-text" style="color: var(--danger);">{{ form.password.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 1rem;">
+          <i class="fa-solid fa-lock-open"></i> Sign In to Account
+        </button>
+
+        <p style="text-align: center; margin-top: 1.75rem; font-size: 0.92rem; color: var(--text-muted);">
+          Don't have an account yet? <a href="{% url 'register' %}" style="color: var(--primary); font-weight: 600; text-decoration: none;">Register Now</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

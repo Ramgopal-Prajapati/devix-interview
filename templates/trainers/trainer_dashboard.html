@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Trainer Console - Manage Demo Videos & Teaching Materials - DeviX{% endblock %}
+
+{% block content %}
+<div class="interview-viewport" style="min-height: calc(100vh - 70px); padding: 2.5rem 0; background: #070b18;">
+  <div class="container" style="max-width: 1240px; margin: 0 auto; padding: 0 1.25rem;">
+
+    <!-- Top Profile Banner -->
+    <div class="card" style="background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 1.75rem 2rem; margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;">
+      <div style="display: flex; align-items: center; gap: 1.5rem;">
+        <img src="{{ trainer.profile_image_url }}" alt="{{ trainer.full_name }}" style="width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 3px solid #f59e0b; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.25);">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+            <h1 style="font-size: 1.6rem; font-weight: 800; color: #fff; margin: 0;">{{ trainer.full_name }}</h1>
+            <span class="role-badge" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #34d399; font-size: 0.72rem; padding: 0.2rem 0.6rem; border-radius: 9999px;">
+              <i class="fa-solid fa-circle-check"></i> Verified Instructor
+            </span>
+          </div>
+          <p style="color: #94a3b8; font-size: 0.95rem; margin: 0.35rem 0 0;">
+            <i class="fa-solid fa-briefcase" style="color: #06b6d4;"></i> {{ trainer.current_role }} at <strong style="color: #cbd5e1;">{{ trainer.current_company }}</strong> &bull; {{ trainer.years_of_experience }}+ Years Exp.
+          </p>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="{% url 'trainer_detail' slug=trainer.slug %}" target="_blank" class="btn btn-outline btn-sm" style="padding: 0.6rem 1.25rem;">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> View Public Profile
+        </a>
+        <a href="{% url 'trainer_directory' %}" class="btn btn-outline btn-sm" style="padding: 0.6rem 1.25rem;">
+          <i class="fa-solid fa-chalkboard-user"></i> Mentors Directory
+        </a>
+      </div>
+    </div>
+
+    <!-- Stats Counter Strip -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2.5rem;">
+      <div class="card" style="padding: 1.25rem; background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 4px solid #f59e0b; border-radius: 12px;">
+        <div style="font-size: 0.8rem; color: #94a3b8; text-transform: uppercase;"><i class="fa-solid fa-video"></i> Demo Lectures</div>
+        <div style="font-size: 1.9rem; font-weight: 800; color: #fff; margin-top: 0.25rem;">{{ videos.count }}</div>
+        <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.25rem;">Live YouTube videos on profile</div>
+      </div>
+
+      <div class="card" style="padding: 1.25rem; background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 4px solid #06b6d4; border-radius: 12px;">
+        <div style="font-size: 0.8rem; color: #94a3b8; text-transform: uppercase;"><i class="fa-solid fa-file-pdf"></i> Free Materials</div>
+        <div style="font-size: 1.9rem; font-weight: 800; color: #06b6d4; margin-top: 0.25rem;">{{ materials.count }}</div>
+        <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.25rem;">Cheat sheets &amp; study notes</div>
+      </div>
+
+      <div class="card" style="padding: 1.25rem; background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 4px solid #10b981; border-radius: 12px;">
+        <div style="font-size: 0.8rem; color: #94a3b8; text-transform: uppercase;"><i class="fa-solid fa-cloud-arrow-down"></i> Total Downloads</div>
+        <div style="font-size: 1.9rem; font-weight: 800; color: #10b981; margin-top: 0.25rem;">{{ total_downloads }}</div>
+        <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.25rem;">Candidates downloaded resources</div>
+      </div>
+
+      <div class="card" style="padding: 1.25rem; background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 4px solid #8b5cf6; border-radius: 12px;">
+        <div style="font-size: 0.8rem; color: #94a3b8; text-transform: uppercase;"><i class="fa-solid fa-envelope-open-text"></i> Candidate Inquiries</div>
+        <div style="font-size: 1.9rem; font-weight: 800; color: #a78bfa; margin-top: 0.25rem;">{{ inquiries.count }}</div>
+        <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.25rem;">1-on-1 mock interview requests</div>
+      </div>
+    </div>
+
+    <!-- Management Sections Grid -->
+    <div class="grid-2" style="gap: 2rem; margin-bottom: 2.5rem;">
+
+      <!-- SECTION 1: Upload Demo Video -->
+      <div class="card" style="background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 1.75rem;">
+        <h2 style="font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.6rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.75rem;">
+          <i class="fa-solid fa-video" style="color: #ef4444;"></i> Add New Demo Lecture
+        </h2>
+
+        <form method="POST">
+          {% csrf_token %}
+          <input type="hidden" name="upload_video" value="1">
+
+          <div style="margin-bottom: 1rem;">
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.35rem;">
+              <i class="fa-solid fa-heading" style="color: #06b6d4;"></i> Lecture Title *
+            </label>
+            <input type="text" name="video_title" required class="form-control" placeholder="e.g. System Design: Scalable Microservices Architecture" style="width: 100%; padding: 0.65rem 0.85rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+          </div>
+
+          <div style="margin-bottom: 1rem;">
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.35rem;">
+              <i class="fa-brands fa-youtube" style="color: #ef4444;"></i> YouTube Video URL *
+            </label>
+            <input type="url" name="youtube_url" required class="form-control" placeholder="https://www.youtube.com/watch?v=..." style="width: 100%; padding: 0.65rem 0.85rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+            <small style="color: #64748b; font-size: 0.72rem;">Supports full YouTube watch URLs or youtu.be shortlinks.</small>
+          </div>
+
+          <div class="responsive-grid-3-compact" style="margin-bottom: 1rem;">
+            <div>
+              <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.35rem;">Topic</label>
+              <select name="topic" class="form-control" style="width: 100%; padding: 0.65rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+                <option value="System Design">System Design</option>
+                <option value="Data Structures">Data Structures</option>
+                <option value="Python & Concurrency">Python &amp; Concurrency</option>
+                <option value="React & Frontend">React &amp; Frontend</option>
+                <option value="Machine Learning">Machine Learning</option>
+                <option value="Behavioral & HR">Behavioral &amp; HR</option>
+              </select>
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.35rem;">Difficulty</label>
+              <select name="difficulty" class="form-control" style="width: 100%; padding: 0.65rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate" selected>Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.35rem;">Duration (m)</label>
+              <input type="number" name="duration_minutes" value="30" min="5" max="300" class="form-control" style="width: 100%; padding: 0.65rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+            </div>
+          </div>
+
+          <div style="margin-bottom: 1.25rem;">
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.35rem;">Description / Takeaways</label>
+            <textarea name="video_description" rows="2" class="form-control" placeholder="What key insights and interview techniques are covered in this session?" style="width: 100%; padding: 0.65rem 0.85rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #ef4444, #dc2626); border: none; padding: 0.7rem; font-weight: 600;">
+            <i class="fa-solid fa-plus-circle"></i> Publish Demo Lecture
+          </button>
+        </form>
+
+        <!-- Current Videos List -->
+        <div style="margin-top: 1.75rem; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 1.25rem;">
+          <h3 style="font-size: 0.95rem; font-weight: 700; color: #94a3b8; margin-bottom: 0.75rem; text-transform: uppercase;">
+            <i class="fa-solid fa-list-check"></i> Published Demo Videos ({{ videos.count }})
+          </h3>
+          {% if videos %}
+            <div style="display: flex; flex-direction: column; gap: 0.75rem; max-height: 280px; overflow-y: auto;">
+              {% for v in videos %}
+                <div style="display: flex; align-items: center; gap: 0.75rem; background: #070a14; padding: 0.6rem 0.85rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06);">
+                  <div style="color: #ef4444; font-size: 1.2rem;"><i class="fa-brands fa-youtube"></i></div>
+                  <div style="flex: 1; min-width: 0;">
+                    <div style="font-size: 0.85rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ v.title }}</div>
+                    <div style="font-size: 0.72rem; color: #64748b;">{{ v.topic }} &bull; {{ v.duration_minutes }}m &bull; {{ v.difficulty }}</div>
+                  </div>
+                  <a href="{{ v.youtube_url }}" target="_blank" style="color: #06b6d4; font-size: 0.8rem; text-decoration: none;" title="Open link">
+                    <i class="fa-solid fa-external-link"></i>
+                  </a>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div style="text-align: center; color: #64748b; font-size: 0.85rem; padding: 1rem;">No demo videos added yet.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- SECTION 2: Upload Free Teaching Material -->
+      <div class="card" style="background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 1.75rem;">
+        <h2 style="font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.6rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.75rem;">
+          <i class="fa-solid fa-file-arrow-up" style="color: #10b981;"></i> Upload Free Teaching Material
+        </h2>
+
+        <form method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input type="hidden" name="upload_material" value="1">
+
+          <div style="margin-bottom: 1rem;">
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.35rem;">
+              <i class="fa-solid fa-file-lines" style="color: #10b981;"></i> Material Title *
+            </label>
+            <input type="text" name="material_title" required class="form-control" placeholder="e.g. Distributed Caching & Redis Cheatsheet" style="width: 100%; padding: 0.65rem 0.85rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
+            <div>
+              <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.35rem;">Category</label>
+              <select name="category" class="form-control" style="width: 100%; padding: 0.65rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+                <option value="Cheat Sheet">Cheat Sheet</option>
+                <option value="Interview Notes">Interview Notes</option>
+                <option value="Code Template">Code Template</option>
+                <option value="Architecture Diagram">Architecture Diagram</option>
+                <option value="Slide Deck">Slide Deck</option>
+              </select>
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.35rem;">File Type</label>
+              <select name="file_type" class="form-control" style="width: 100%; padding: 0.65rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+                <option value="PDF">PDF Document</option>
+                <option value="ZIP">ZIP Archive</option>
+                <option value="CODE">Code Repository</option>
+                <option value="SLIDES">Presentation Slides</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- File upload or external link -->
+          <div style="margin-bottom: 1rem;">
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.35rem;">
+              <i class="fa-solid fa-paperclip" style="color: #10b981;"></i> Upload File (PDF, DOCX, ZIP)
+            </label>
+            <input type="file" name="material_file" class="form-control" style="width: 100%; padding: 0.5rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #94a3b8;">
+          </div>
+
+          <div style="margin-bottom: 1rem;">
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.35rem;">
+              <i class="fa-solid fa-link" style="color: #10b981;"></i> Or External Link (Google Drive / GitHub)
+            </label>
+            <input type="url" name="external_link" class="form-control" placeholder="https://drive.google.com/... or https://github.com/..." style="width: 100%; padding: 0.65rem 0.85rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+          </div>
+
+          <div style="margin-bottom: 1.25rem;">
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.35rem;">Short Summary</label>
+            <textarea name="material_description" rows="2" class="form-control" placeholder="Key topics summarized, page count, or how this helps candidate prep..." style="width: 100%; padding: 0.65rem 0.85rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #10b981, #059669); border: none; padding: 0.7rem; font-weight: 600;">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Upload &amp; Share Material
+          </button>
+        </form>
+
+        <!-- Current Materials List -->
+        <div style="margin-top: 1.75rem; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 1.25rem;">
+          <h3 style="font-size: 0.95rem; font-weight: 700; color: #94a3b8; margin-bottom: 0.75rem; text-transform: uppercase;">
+            <i class="fa-solid fa-folder-open"></i> Uploaded Resources ({{ materials.count }})
+          </h3>
+          {% if materials %}
+            <div style="display: flex; flex-direction: column; gap: 0.75rem; max-height: 280px; overflow-y: auto;">
+              {% for m in materials %}
+                <div style="display: flex; align-items: center; gap: 0.75rem; background: #070a14; padding: 0.6rem 0.85rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06);">
+                  <div style="color: #10b981; font-size: 1.2rem;"><i class="fa-solid fa-file-pdf"></i></div>
+                  <div style="flex: 1; min-width: 0;">
+                    <div style="font-size: 0.85rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ m.title }}</div>
+                    <div style="font-size: 0.72rem; color: #64748b;">{{ m.category }} &bull; {{ m.downloads_count }} downloads &bull; {{ m.file_size_mb }}MB</div>
+                  </div>
+                  <a href="{% url 'trainer_material_download' pk=m.pk %}" class="btn btn-outline btn-sm" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;" title="Download Resource">
+                    <i class="fa-solid fa-download"></i>
+                  </a>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div style="text-align: center; color: #64748b; font-size: 0.85rem; padding: 1rem;">No study materials uploaded yet.</div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SECTION 3: Candidate Inquiries & Mock Session Requests -->
+    <div class="card" style="background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h2 style="font-size: 1.35rem; font-weight: 700; color: #fff; margin: 0; display: flex; align-items: center; gap: 0.6rem;">
+            <i class="fa-solid fa-comments" style="color: #8b5cf6;"></i> Candidate Mock Interview Inquiries
+          </h2>
+          <p style="color: #94a3b8; font-size: 0.85rem; margin: 0.25rem 0 0;">Candidates who requested a 1-on-1 mock interview session or mentorship guidance with you.</p>
+        </div>
+        <span class="role-badge" style="background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.4); color: #c4b5fd; font-size: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 9999px;">
+          {{ inquiries.count }} Total Inquiries
+        </span>
+      </div>
+
+      {% if inquiries %}
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem;">
+            <thead>
+              <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); color: #94a3b8; font-size: 0.78rem; text-transform: uppercase;">
+                <th style="padding: 0.75rem 1rem;">Candidate</th>
+                <th style="padding: 0.75rem 1rem;">Target Role</th>
+                <th style="padding: 0.75rem 1rem;">Preferred Date</th>
+                <th style="padding: 0.75rem 1rem;">Message / Request</th>
+                <th style="padding: 0.75rem 1rem;">Date Received</th>
+                <th style="padding: 0.75rem 1rem; text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for inq in inquiries %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); color: #cbd5e1;">
+                  <td style="padding: 1rem;">
+                    <div style="font-weight: 600; color: #fff;">{{ inq.candidate_name }}</div>
+                    <div style="font-size: 0.75rem; color: #64748b;">
+                      <a href="mailto:{{ inq.candidate_email }}" style="color: #06b6d4; text-decoration: none;">{{ inq.candidate_email }}</a>
+                      {% if inq.candidate_phone %}&bull; {{ inq.candidate_phone }}{% endif %}
+                    </div>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <span style="background: rgba(255,255,255,0.06); padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.8rem; color: #cbd5e1;">
+                      {{ inq.target_role }}
+                    </span>
+                  </td>
+                  <td style="padding: 1rem; color: #f59e0b; font-weight: 500;">
+                    {{ inq.preferred_date|default:"Flexible / ASAP" }}
+                  </td>
+                  <td style="padding: 1rem; max-width: 320px; line-height: 1.4; font-size: 0.84rem; color: #94a3b8;">
+                    {{ inq.message }}
+                  </td>
+                  <td style="padding: 1rem; color: #64748b; font-size: 0.78rem;">
+                    {{ inq.created_at|date:"M d, Y" }}
+                  </td>
+                  <td style="padding: 1rem; text-align: right;">
+                    <a href="mailto:{{ inq.candidate_email }}?subject=DeviX%20Mock%20Interview%20Session%20with%20{{ trainer.full_name|urlencode }}" class="btn btn-primary btn-sm" style="padding: 0.35rem 0.85rem; font-size: 0.78rem; background: linear-gradient(135deg, #8b5cf6, #7c3aed); border: none;">
+                      <i class="fa-solid fa-reply"></i> Reply via Email
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div style="text-align: center; padding: 3rem 1rem; background: #070a14; border-radius: 12px; border: 1px dashed rgba(255,255,255,0.1);">
+          <div style="font-size: 2.5rem; color: #64748b; margin-bottom: 0.75rem;"><i class="fa-regular fa-envelope-open"></i></div>
+          <h3 style="color: #fff; font-size: 1.1rem; margin-bottom: 0.35rem;">No Inquiries Received Yet</h3>
+          <p style="color: #64748b; font-size: 0.85rem; max-width: 460px; margin: 0 auto 1.25rem;">
+            As candidates view your profile, watch your demo lectures, and download your cheat sheets, their 1-on-1 mock interview requests will appear here.
+          </p>
+          <a href="{% url 'trainer_detail' slug=trainer.slug %}" target="_blank" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-eye"></i> View Your Public Profile
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

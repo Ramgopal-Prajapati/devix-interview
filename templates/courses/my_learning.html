@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}My Learning - {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+  <div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem;">My Learning Dashboard</h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">Track your enrolled courses, lesson progress, and completion milestones.</p>
+      </div>
+
+      <a href="{% url 'course_list' %}" class="btn btn-outline">
+        <i class="fa-solid fa-grid-2"></i> Browse More Courses
+      </a>
+    </div>
+
+    <!-- Pending Purchase Requests Waiting for Admin Assignment -->
+    {% if pending_enrollments %}
+      <div class="card" style="padding: 1.5rem; margin-bottom: 2.5rem; background: rgba(245, 158, 11, 0.08); border: 1.5px solid rgba(245, 158, 11, 0.35);">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+          <h3 style="font-size: 1.15rem; color: #fbbf24; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-clock-rotate-left"></i> Course Purchase Requests (Pending Admin Assignment)
+          </h3>
+          <span class="role-badge" style="background: rgba(245, 158, 11, 0.2); border-color: #f59e0b; color: #fbbf24; font-size: 0.75rem;">
+            {{ pending_enrollments.count }} Pending Approval
+          </span>
+        </div>
+        <p style="font-size: 0.85rem; color: #cbd5e1; margin-bottom: 1.25rem;">
+          These course purchase requests have been routed to the administrator. As soon as the admin assigns access, your lessons will unlock here.
+        </p>
+
+        <div class="grid-3" style="gap: 1rem;">
+          {% for penr in pending_enrollments %}
+            <div style="background: var(--bg-card); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                  <span class="role-badge" style="font-size: 0.7rem; padding: 0.15rem 0.5rem;">{{ penr.course.get_category_display }}</span>
+                  <strong style="color: var(--gold); font-size: 0.95rem;">${{ penr.course.price }}</strong>
+                </div>
+                <h4 style="font-size: 1rem; margin-bottom: 0.35rem; color: var(--text-main);">{{ penr.course.title }}</h4>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                  Requested: {{ penr.enrolled_at|date:"M d, Y" }}
+                  {% if penr.request_notes %}
+                    &middot; Note: <em>"{{ penr.request_notes|truncatechars:35 }}"</em>
+                  {% endif %}
+                </p>
+              </div>
+              <div style="border-top: 1px solid var(--border); padding-top: 0.75rem;">
+                <span style="font-size: 0.78rem; color: #fbbf24; font-weight: 600; display: flex; align-items: center; gap: 0.35rem;">
+                  <i class="fa-solid fa-hourglass-half"></i> Under Admin Review
+                </span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Active Assigned Courses -->
+    <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 1.25rem;">
+      Active Assigned Courses
+    </h2>
+
+    <div class="grid-3">
+      {% for enr in assigned_enrollments %}
+        <div class="card" style="display: flex; flex-direction: column;">
+          <span class="role-badge" style="font-size: 0.72rem; padding: 0.2rem 0.6rem; align-self: flex-start; margin-bottom: 0.75rem;">
+            {{ enr.course.get_category_display }}
+          </span>
+
+          <h3 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 0.5rem; line-height: 1.35;">
+            {{ enr.course.title }}
+          </h3>
+
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem; flex-grow: 1;">
+            {{ enr.course.description|truncatewords:15 }}
+          </p>
+
+          <!-- Progress Bar -->
+          <div style="margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.35rem; color: var(--text-secondary);">
+              <span>Progress</span>
+              <strong>{{ enr.progress_percentage }}%</strong>
+            </div>
+            <div style="width: 100%; height: 6px; background: var(--bg-secondary); border-radius: var(--radius-pill); overflow: hidden;">
+              <div style="width: {{ enr.progress_percentage }}%; height: 100%; background: {% if enr.is_completed %}var(--success){% else %}var(--secondary){% endif %};"></div>
+            </div>
+          </div>
+
+          <div style="border-top: 1px solid var(--border); padding-top: 1rem;">
+            {% with first_lesson=enr.course.lessons.first %}
+              {% if first_lesson %}
+                <a href="{% url 'lesson_view' enr.course.slug first_lesson.order %}" class="btn btn-primary btn-sm" style="width: 100%;">
+                  <i class="fa-solid fa-play"></i> {% if enr.is_completed %}Review Course{% else %}Continue Lesson{% endif %}
+                </a>
+              {% endif %}
+            {% endwith %}
+          </div>
+        </div>
+      {% empty %}
+        <div style="grid-column: 1 / -1; padding: 4rem 1rem; text-align: center; color: var(--text-muted);">
+          <i class="fa-solid fa-graduation-cap" style="font-size: 3rem; margin-bottom: 1rem; display: block; color: var(--border-light);"></i>
+          <h3>No active assigned courses found.</h3>
+          <p style="margin-top: 0.5rem;">Explore our free and premium career courses to enhance your technical and functional mastery.</p>
+          <a href="{% url 'course_list' %}" class="btn btn-primary" style="margin-top: 1.25rem;">Explore Course Catalog</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

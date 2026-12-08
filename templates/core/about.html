@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}About DeviX - {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+  <div class="container" style="max-width: 900px;">
+    <div class="section-header">
+      <div class="section-tag">Our Mission</div>
+      <h1 class="section-title">Bridging the Gap Between Learning & Employability</h1>
+      <p class="section-desc">DeviX is built on the philosophy that interview excellence comes from realistic, repetitive, and objective practice.</p>
+    </div>
+
+    <div class="card" style="padding: 2.5rem; margin-bottom: 2.5rem;">
+      <h3 style="font-size: 1.35rem; color: var(--primary); margin-bottom: 1rem;">Why We Built DeviX</h3>
+      <p style="color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.7;">
+        Millions of students, fresh college graduates, and professionals spend hundreds of hours studying technical algorithms and business concepts. Yet, when faced with a real interview panel, anxiety, lack of articulation, and unfamiliarity with conversational follow-up questions often lead to missed opportunities.
+      </p>
+      <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.7;">
+        Human mock interviewers are expensive, time-limited, and often subjective. <strong>DeviX</strong> democratizes top-tier career preparation by pairing cutting-edge AI voice simulation with transparent, criterion-based rubrics.
+      </p>
+
+      <h3 style="font-size: 1.35rem; color: var(--secondary); margin-bottom: 1rem;">Core Ethical Principles</h3>
+      <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.85rem;">
+        <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
+          <i class="fa-solid fa-check" style="color: var(--success); margin-top: 4px;"></i>
+          <span><strong>Objective Feedback:</strong> We evaluate factual accuracy, structural completeness, and relevance—never pseudo-scientific claims about personality or facial appearance.</span>
+        </li>
+        <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
+          <i class="fa-solid fa-check" style="color: var(--success); margin-top: 4px;"></i>
+          <span><strong>Clear Readiness Demarcation:</strong> All simulated outcomes (Practice Ready, Almost Ready, Keep Practicing) are self-improvement benchmarks and not real employer decisions.</span>
+        </li>
+        <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
+          <i class="fa-solid fa-check" style="color: var(--success); margin-top: 4px;"></i>
+          <span><strong>Universal Accessibility:</strong> We support both spoken voice and typed input, with fallback options that ensure candidate practice never halts.</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,284 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile & AI Voice - {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+  <div class="container" style="max-width: 820px;">
+    <div class="card" style="padding: 2.5rem; border: 1px solid rgba(139, 92, 246, 0.25);">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">
+        <div>
+          <h1 style="font-size: 1.75rem; margin-bottom: 0.25rem;">Candidate Profile & AI Preferences</h1>
+          <p style="color: var(--text-secondary); font-size: 0.92rem; margin-bottom: 0;">
+            Customize your resume, background, and DeviX AI voice parameters.
+          </p>
+        </div>
+        <a href="{% url 'profile' %}" class="btn btn-outline btn-sm">
+          <i class="fa-solid fa-arrow-left"></i> Back to Profile
+        </a>
+      </div>
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- Basic Info Section -->
+        <h3 style="font-size: 1.15rem; color: var(--secondary); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+          <i class="fa-solid fa-user-circle"></i> Personal & Role Details
+        </h3>
+
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          {{ form.full_name }}
+          {% if form.full_name.errors %}
+            <div class="form-text" style="color: var(--danger);">{{ form.full_name.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Target Job Role</label>
+            {{ form.target_role }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Target Companies / Industry</label>
+            {{ form.target_company }}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Candidate Role</label>
+            {{ form.role }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Experience Level</label>
+            {{ form.experience_level }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Key Technical / Domain Skills</label>
+          {{ form.primary_skills }}
+          <div class="form-text">Enter comma-separated skills (e.g. Python, SQL, Django, React, AWS, Docker).</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Education Level</label>
+            {{ form.education_level }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">College / Organization</label>
+            {{ form.college_or_organization }}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Mobile Number</label>
+            {{ form.mobile_number }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Location / City</label>
+            {{ form.address_city }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Interview Track Focus</label>
+          {{ form.interview_category }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Bio / Profile Summary</label>
+          {{ form.bio }}
+        </div>
+
+        <!-- Links & Resume Section -->
+        <h3 style="font-size: 1.15rem; color: var(--secondary); margin-top: 2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+          <i class="fa-solid fa-briefcase"></i> Portfolio & Resume Upload
+        </h3>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label class="form-label"><i class="fa-brands fa-github"></i> GitHub URL</label>
+            {{ form.github_url }}
+          </div>
+          <div class="form-group">
+            <label class="form-label"><i class="fa-brands fa-linkedin" style="color: #38bdf8;"></i> LinkedIn URL</label>
+            {{ form.linkedin_url }}
+          </div>
+          <div class="form-group">
+            <label class="form-label"><i class="fa-solid fa-globe"></i> Portfolio URL</label>
+            {{ form.portfolio_url }}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Profile Picture</label>
+            <div style="display: flex; align-items: center; gap: 1.25rem; margin-bottom: 0.75rem;">
+              <div id="profileAvatarPreviewBox" style="width: 72px; height: 72px; border-radius: 50%; overflow: hidden; border: 2.5px solid var(--secondary); background: #1e293b; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);">
+                {% if profile.profile_picture %}
+                  <img id="profileImagePreview" src="{{ profile.profile_picture.url }}" alt="{{ user.full_name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                {% else %}
+                  <img id="profileImagePreview" src="" alt="Preview" style="display: none; width: 100%; height: 100%; object-fit: cover;">
+                  <i id="profileDefaultIcon" class="fa-solid fa-user" style="font-size: 2rem; color: #94a3b8;"></i>
+                {% endif %}
+              </div>
+              <div style="flex: 1;">
+                {{ form.profile_picture }}
+                <div class="form-text" style="font-size: 0.78rem;">Upload JPG, PNG or WEBP (Max 3MB). Visible on your profile, dashboard, and interview room.</div>
+              </div>
+            </div>
+            {% if profile.profile_picture %}
+              <div class="form-text" style="color: var(--secondary); font-size: 0.8rem;">
+                <i class="fa-solid fa-circle-check"></i> Current Photo Saved: <a href="{{ profile.profile_picture.url }}" target="_blank" style="color: var(--secondary); text-decoration: underline;">{{ profile.profile_picture.name }}</a>
+              </div>
+            {% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Upload Resume (PDF / Doc)</label>
+            {{ form.resume }}
+            {% if profile.resume %}
+              <div class="form-text">Current: <a href="{{ profile.resume.url }}" target="_blank" style="color: var(--secondary);">{{ profile.resume.name }}</a></div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- DeviX Voice Customization Section -->
+        <h3 style="font-size: 1.15rem; color: var(--primary); margin-top: 2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+          <i class="fa-solid fa-microphone-lines"></i> DeviX Indian Voice & Cadence Tuning
+        </h3>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+          Configure DeviX's tone of voice. Indian female voices with soft pitch and gentle cadence provide the most realistic, polite experience.
+        </p>
+
+        <div class="form-group">
+          <label class="form-label">Preferred Voice Identifier</label>
+          {{ form.preferred_voice }}
+          <div class="form-text">Recommended: <code>Indian Female (DeviX Soft)</code> or select from detected voices below.</div>
+        </div>
+
+        <!-- Detected Browser Voices Dropdown Helper -->
+        <div class="form-group" style="background: rgba(139, 92, 246, 0.06); padding: 1rem; border-radius: 8px; border: 1px solid rgba(139, 92, 246, 0.2);">
+          <label class="form-label" style="font-size: 0.85rem; color: var(--secondary);">
+            <i class="fa-solid fa-list-check"></i> Choose from Voices Detected in Your Browser:
+          </label>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <select id="browserVoiceSelect" class="form-control" style="flex: 1; min-width: 240px;">
+              <option value="">-- Scanning system voices... --</option>
+            </select>
+            <button type="button" id="previewVoiceBtn" class="btn btn-outline btn-sm" style="white-space: nowrap;">
+              <i class="fa-solid fa-volume-high"></i> Test Sound
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Voice Pitch (Default: 1.15 - Soft / Gentle)</label>
+            {{ form.voice_pitch }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Voice Rate / Speed (Default: 0.92 - Relaxed Pace)</label>
+            {{ form.voice_speed }}
+          </div>
+        </div>
+
+        <!-- Google Gemini Free API Key -->
+        <h3 style="font-size: 1.15rem; color: var(--secondary); margin-top: 2rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+          <i class="fa-solid fa-sparkles"></i> Personal Google Gemini Free API Key (Optional)
+        </h3>
+        <div class="form-group">
+          <label class="form-label">Gemini API Key (from aistudio.google.com)</label>
+          {{ form.gemini_api_key }}
+          <div class="form-text">Used for real-time AI interview questions, resume parsing, and answer evaluation.</div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap;">
+          <button type="submit" class="btn btn-primary btn-lg">
+            <i class="fa-solid fa-floppy-disk"></i> Save Profile & Voice Settings
+          </button>
+          <a href="{% url 'profile' %}" class="btn btn-outline btn-lg">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Auto-populate browser voices and bind preview -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const voiceSelect = document.getElementById('browserVoiceSelect');
+    const previewBtn = document.getElementById('previewVoiceBtn');
+    const prefVoiceInput = document.getElementById('id_preferred_voice');
+    const pitchInput = document.getElementById('id_voice_pitch');
+    const speedInput = document.getElementById('id_voice_speed');
+
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) return;
+
+      voiceSelect.innerHTML = '<option value="">-- Select an Indian or Soft Voice --</option>';
+      voices.forEach(v => {
+        const isIndian = (v.lang.toLowerCase().includes('in') || v.name.toLowerCase().includes('heera') || v.name.toLowerCase().includes('neerja') || v.name.toLowerCase().includes('india') || v.name.toLowerCase().includes('swara') || v.name.toLowerCase().includes('raveena'));
+        const isFemale = (v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('woman') || v.name.toLowerCase().includes('zira') || v.name.toLowerCase().includes('samantha') || v.name.toLowerCase().includes('natural'));
+
+        let badge = "";
+        if (isIndian) badge = " [🌟 Indian Voice]";
+        else if (isFemale) badge = " [Female Voice]";
+
+        const opt = document.createElement('option');
+        opt.value = v.name;
+        opt.textContent = `${v.name} (${v.lang})${badge}`;
+        voiceSelect.appendChild(opt);
+      });
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+      populateVoices();
+    }
+
+    voiceSelect.addEventListener('change', () => {
+      if (voiceSelect.value) {
+        prefVoiceInput.value = voiceSelect.value;
+      }
+    });
+
+    previewBtn.addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const testText = "Hello! I am DeviX, your AI interviewer. How does my voice sound to you?";
+      const utter = new SpeechSynthesisUtterance(testText);
+      const chosenName = voiceSelect.value || prefVoiceInput.value;
+      const allVoices = window.speechSynthesis.getVoices();
+      const matched = allVoices.find(v => v.name === chosenName);
+      if (matched) utter.voice = matched;
+      utter.pitch = parseFloat(pitchInput.value) || 1.15;
+      utter.rate = parseFloat(speedInput.value) || 0.92;
+      window.speechSynthesis.speak(utter);
+    });
+
+    // Live profile picture file reader preview
+    const photoInput = document.querySelector('input[type="file"][name="profile_picture"]');
+    const previewImg = document.getElementById('profileImagePreview');
+    const defaultIcon = document.getElementById('profileDefaultIcon');
+
+    if (photoInput && previewImg) {
+      photoInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            previewImg.style.display = 'block';
+            if (defaultIcon) defaultIcon.style.display = 'none';
+          };
+          reader.readAsDataURL(this.files[0]);
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

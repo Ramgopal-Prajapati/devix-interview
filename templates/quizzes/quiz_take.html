@@ -1,0 +1,425 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ quiz.title }} - Knowledge Check - DeviX{% endblock %}
+
+{% block content %}
+<div class="interview-viewport" style="min-height: calc(100vh - 70px); padding: 1.5rem 0 3rem; background: #070b18;">
+  <div class="container" style="max-width: 1240px; margin: 0 auto; padding: 0 1.25rem;">
+
+    <!-- Top Runner Bar -->
+    <div style="background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <a href="{% url 'quiz_list' %}" class="btn btn-outline btn-sm" onclick="return confirm('Are you sure you want to exit this quiz? Current progress will be lost.');" style="font-size: 0.8rem; padding: 0.4rem 0.75rem;">
+          <i class="fa-solid fa-arrow-left"></i> Exit
+        </a>
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="badge" style="background: rgba(6, 182, 212, 0.15); color: #22d3ee; font-size: 0.72rem;">{{ quiz.category.name }}</span>
+            <span class="badge" style="background: rgba(139, 92, 246, 0.15); color: #c4b5fd; font-size: 0.72rem;">{{ quiz.difficulty }}</span>
+          </div>
+          <h2 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin: 0.25rem 0 0;">{{ quiz.title }}</h2>
+        </div>
+      </div>
+
+      <!-- Timer & Submit Pill -->
+      <div style="display: flex; align-items: center; gap: 1.25rem;">
+        <div id="quizTimerBox" style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); padding: 0.45rem 1rem; border-radius: 8px; display: flex; align-items: center; gap: 0.5rem; color: #fca5a5; font-weight: 700; font-size: 1.05rem;">
+          <i class="fa-regular fa-clock" style="color: #ef4444;"></i>
+          <span id="quizTimerText">00:00</span>
+        </div>
+        <button type="button" id="topSubmitBtn" onclick="submitQuizConfirm()" class="btn btn-primary btn-sm" style="padding: 0.55rem 1.25rem;">
+          <i class="fa-solid fa-paper-plane"></i> Submit Test
+        </button>
+      </div>
+    </div>
+
+    <!-- Runner Layout -->
+    <div style="display: grid; grid-template-columns: 1fr 320px; gap: 1.5rem; align-items: start;" class="quiz-runner-grid">
+
+      <!-- Left Column: Question Card -->
+      <div>
+        <div class="card" style="padding: 2rem; background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; margin-bottom: 1.25rem;">
+          
+          <!-- Progress Header -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <span id="questionCounter" style="font-size: 0.88rem; font-weight: 700; color: #22d3ee; text-transform: uppercase; letter-spacing: 0.5px;">
+              Question 1 of {{ total_questions }}
+            </span>
+            <span style="font-size: 0.8rem; color: #64748b;">
+              Pass Mark: {{ quiz.passing_percentage }}%
+            </span>
+          </div>
+
+          <!-- Progress Bar -->
+          <div style="width: 100%; height: 6px; background: rgba(255, 255, 255, 0.06); border-radius: 3px; overflow: hidden; margin-bottom: 1.75rem;">
+            <div id="quizProgressBar" style="width: 10%; height: 100%; background: linear-gradient(90deg, #06b6d4, #8b5cf6); transition: width 0.3s ease;"></div>
+          </div>
+
+          <!-- Question Text -->
+          <h3 id="questionText" style="font-size: 1.25rem; font-weight: 700; color: #fff; line-height: 1.5; margin-bottom: 1.25rem;">
+            Loading question...
+          </h3>
+
+          <!-- Code Snippet (if present) -->
+          <div id="codeSnippetBox" style="display: none; margin-bottom: 1.5rem; background: #050811; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 1rem; overflow-x: auto;">
+            <pre style="margin: 0; font-family: 'Fira Code', monospace; font-size: 0.88rem; color: #38bdf8;"><code id="codeSnippetContent"></code></pre>
+          </div>
+
+          <!-- Choices Container -->
+          <div id="choicesContainer" style="display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 2rem;">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Navigation Controls -->
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 1.5rem;">
+            <button type="button" id="prevBtn" onclick="navigateQuestion(-1)" class="btn btn-outline" style="padding: 0.6rem 1.25rem; font-size: 0.88rem;">
+              <i class="fa-solid fa-chevron-left"></i> Previous
+            </button>
+            <div style="display: flex; gap: 0.75rem;">
+              <button type="button" id="nextBtn" onclick="navigateQuestion(1)" class="btn btn-secondary" style="padding: 0.6rem 1.25rem; font-size: 0.88rem;">
+                Next <i class="fa-solid fa-chevron-right"></i>
+              </button>
+              <button type="button" id="finalSubmitBtn" onclick="submitQuizConfirm()" class="btn btn-primary" style="display: none; padding: 0.6rem 1.5rem; font-size: 0.88rem; font-weight: 700;">
+                <i class="fa-solid fa-circle-check"></i> Complete & Submit
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Right Column: Question Navigator Palette -->
+      <div>
+        <div class="card" style="padding: 1.5rem; background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; position: sticky; top: 90px;">
+          <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between;">
+            <span>Question Palette</span>
+            <span id="answeredTally" style="font-size: 0.75rem; color: #22d3ee; font-weight: normal;">0 / {{ total_questions }} answered</span>
+          </h4>
+
+          <!-- Palette Buttons Grid -->
+          <div id="paletteGrid" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; margin-bottom: 1.5rem;">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Legend -->
+          <div style="border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.75rem; color: #94a3b8; margin-bottom: 1.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span style="width: 12px; height: 12px; border-radius: 3px; background: rgba(16, 185, 129, 0.3); border: 1px solid #10b981;"></span>
+              <span>Answered</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span style="width: 12px; height: 12px; border-radius: 3px; background: rgba(6, 182, 212, 0.3); border: 1px solid #06b6d4;"></span>
+              <span>Current Question</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span style="width: 12px; height: 12px; border-radius: 3px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);"></span>
+              <span>Unanswered</span>
+            </div>
+          </div>
+
+          <button type="button" onclick="submitQuizConfirm()" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.75rem 1rem; font-size: 0.92rem; font-weight: 700;">
+            <i class="fa-solid fa-flag-checkered"></i> Finish & Submit
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<style>
+@media (max-width: 900px) {
+  .quiz-runner-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+.choice-option-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 0.9rem 1.25rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.choice-option-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(6, 182, 212, 0.3);
+}
+.choice-option-card.selected {
+  background: rgba(6, 182, 212, 0.12);
+  border-color: #06b6d4;
+  box-shadow: 0 0 15px rgba(6, 182, 212, 0.2);
+}
+.choice-radio-circle {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+.choice-option-card.selected .choice-radio-circle {
+  border-color: #06b6d4;
+  background: #06b6d4;
+}
+.choice-radio-circle::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  display: none;
+}
+.choice-option-card.selected .choice-radio-circle::after {
+  display: block;
+}
+.palette-btn {
+  height: 42px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.palette-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.palette-btn.active {
+  border-color: #06b6d4 !important;
+  color: #fff !important;
+  box-shadow: 0 0 10px rgba(6, 182, 212, 0.4);
+}
+.palette-btn.answered {
+  background: rgba(16, 185, 129, 0.18) !important;
+  border-color: rgba(16, 185, 129, 0.5) !important;
+  color: #6ee7b7 !important;
+}
+</style>
+
+<script>
+// Quiz State & Data
+const questions = JSON.parse('{{ questions_json|escapejs }}');
+const totalQuestions = questions.length;
+let currentIndex = 0;
+let userAnswers = {}; // { question_id: choice_id }
+let remainingSeconds = {{ time_limit_seconds }};
+let timeSpentSeconds = 0;
+let timerInterval = null;
+
+// Initialize runner
+document.addEventListener('DOMContentLoaded', () => {
+  renderPalette();
+  renderQuestion(currentIndex);
+  startTimer();
+});
+
+function startTimer() {
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    remainingSeconds--;
+    timeSpentSeconds++;
+    updateTimerDisplay();
+
+    if (remainingSeconds <= 0) {
+      clearInterval(timerInterval);
+      alert('Time is up! Your answers are being submitted now.');
+      submitQuiz(true);
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const mins = Math.floor(remainingSeconds / 60);
+  const secs = remainingSeconds % 60;
+  const timerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  const el = document.getElementById('quizTimerText');
+  if (el) el.textContent = timerText;
+
+  const box = document.getElementById('quizTimerBox');
+  if (box && remainingSeconds < 60) {
+    box.style.background = 'rgba(239, 68, 68, 0.3)';
+    box.style.borderColor = '#ef4444';
+  }
+}
+
+function renderPalette() {
+  const container = document.getElementById('paletteGrid');
+  if (!container) return;
+  container.innerHTML = '';
+
+  questions.forEach((q, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'palette-btn';
+    btn.id = `palette-btn-${idx}`;
+    btn.textContent = idx + 1;
+    btn.onclick = () => jumpToQuestion(idx);
+    container.appendChild(btn);
+  });
+  updatePaletteState();
+}
+
+function updatePaletteState() {
+  let answeredCount = 0;
+  questions.forEach((q, idx) => {
+    const btn = document.getElementById(`palette-btn-${idx}`);
+    if (!btn) return;
+    btn.className = 'palette-btn';
+    if (userAnswers[q.id] !== undefined) {
+      btn.classList.add('answered');
+      answeredCount++;
+    }
+    if (idx === currentIndex) {
+      btn.classList.add('active');
+    }
+  });
+
+  const tally = document.getElementById('answeredTally');
+  if (tally) tally.textContent = `${answeredCount} / ${totalQuestions} answered`;
+}
+
+function renderQuestion(idx) {
+  if (idx < 0 || idx >= totalQuestions) return;
+  currentIndex = idx;
+
+  const q = questions[idx];
+  document.getElementById('questionCounter').textContent = `Question ${idx + 1} of ${totalQuestions}`;
+  document.getElementById('questionText').textContent = q.question_text;
+
+  // Progress Bar
+  const pct = Math.round(((idx + 1) / totalQuestions) * 100);
+  document.getElementById('quizProgressBar').style.width = `${pct}%`;
+
+  // Code Snippet
+  const codeBox = document.getElementById('codeSnippetBox');
+  const codeContent = document.getElementById('codeSnippetContent');
+  if (q.code_snippet && q.code_snippet.trim() !== '') {
+    codeContent.textContent = q.code_snippet;
+    codeBox.style.display = 'block';
+  } else {
+    codeBox.style.display = 'none';
+  }
+
+  // Choices
+  const choicesContainer = document.getElementById('choicesContainer');
+  choicesContainer.innerHTML = '';
+
+  q.choices.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'choice-option-card';
+    if (userAnswers[q.id] === c.id) {
+      card.classList.add('selected');
+    }
+    card.onclick = () => selectChoice(q.id, c.id);
+
+    card.innerHTML = `
+      <div class="choice-radio-circle"></div>
+      <span style="color: #e2e8f0; font-size: 0.95rem; line-height: 1.45;">${escapeHtml(c.text)}</span>
+    `;
+    choicesContainer.appendChild(card);
+  });
+
+  // Buttons visibility
+  document.getElementById('prevBtn').disabled = (idx === 0);
+  const isLast = (idx === totalQuestions - 1);
+  document.getElementById('nextBtn').style.display = isLast ? 'none' : 'inline-flex';
+  document.getElementById('finalSubmitBtn').style.display = isLast ? 'inline-flex' : 'none';
+
+  updatePaletteState();
+}
+
+function selectChoice(questionId, choiceId) {
+  userAnswers[questionId] = choiceId;
+  renderQuestion(currentIndex);
+}
+
+function navigateQuestion(delta) {
+  const nextIdx = currentIndex + delta;
+  if (nextIdx >= 0 && nextIdx < totalQuestions) {
+    renderQuestion(nextIdx);
+  }
+}
+
+function jumpToQuestion(idx) {
+  renderQuestion(idx);
+}
+
+function submitQuizConfirm() {
+  const answeredCount = Object.keys(userAnswers).length;
+  const unanswered = totalQuestions - answeredCount;
+
+  let msg = `You have answered ${answeredCount} of ${totalQuestions} questions.`;
+  if (unanswered > 0) {
+    msg += ` You still have ${unanswered} unanswered question(s). Are you sure you want to finish and submit?`;
+  } else {
+    msg += ` Ready to submit your test for scoring?`;
+  }
+
+  if (confirm(msg)) {
+    submitQuiz(false);
+  }
+}
+
+function submitQuiz(force) {
+  clearInterval(timerInterval);
+
+  const topBtn = document.getElementById('topSubmitBtn');
+  const finalBtn = document.getElementById('finalSubmitBtn');
+  if (topBtn) { topBtn.disabled = true; topBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...'; }
+  if (finalBtn) { finalBtn.disabled = true; finalBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...'; }
+
+  fetch("{% url 'quiz_submit_api' quiz.slug %}", {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': getCsrfToken(),
+    },
+    body: JSON.stringify({
+      answers: userAnswers,
+      time_spent_seconds: timeSpentSeconds,
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success && data.redirect_url) {
+      window.location.href = data.redirect_url;
+    } else {
+      alert(data.error || 'Submission failed. Please try again.');
+      if (topBtn) topBtn.disabled = false;
+      if (finalBtn) finalBtn.disabled = false;
+    }
+  })
+  .catch(err => {
+    console.error('Quiz submit error:', err);
+    alert('Network error while submitting quiz. Please try again.');
+    if (topBtn) topBtn.disabled = false;
+    if (finalBtn) finalBtn.disabled = false;
+  });
+}
+
+function getCsrfToken() {
+  const cookie = document.cookie.split('; ').find(row => row.startsWith('csrftoken='));
+  return cookie ? cookie.split('=')[1] : '';
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+</script>
+{% endblock %}

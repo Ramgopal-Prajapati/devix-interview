@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}DeviX Admin Control Center{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <style>
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+    .admin-sidebar {
+      width: 260px;
+      background: #090d1a;
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .admin-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.92rem;
+      margin-bottom: 0.35rem;
+      transition: var(--transition);
+    }
+    .admin-nav-item:hover, .admin-nav-item.active {
+      background: rgba(139, 92, 246, 0.18);
+      color: #fff;
+      font-weight: 600;
+    }
+    .admin-nav-item i {
+      width: 20px;
+      text-align: center;
+      color: var(--secondary);
+    }
+    .admin-content {
+      flex: 1;
+      padding: 2rem 2.5rem;
+      overflow-y: auto;
+      min-width: 0;
+    }
+    .admin-mobile-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1rem;
+      background: #090d1a;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 95;
+    }
+    @media (max-width: 960px) {
+      .admin-layout {
+        flex-direction: column;
+      }
+      .admin-mobile-bar {
+        display: flex;
+      }
+      .admin-sidebar {
+        display: none;
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .admin-sidebar.open {
+        display: flex;
+      }
+      .admin-content {
+        padding: 1.25rem 1rem;
+      }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="admin-mobile-bar">
+    <a href="{% url 'mainadmin_dashboard' %}" class="brand-logo" style="font-size: 1.1rem;">
+      <div class="brand-icon" style="width: 32px; height: 32px; font-size: 0.95rem; background: linear-gradient(135deg, #ef4444, #8b5cf6);">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <div class="brand-text"><span>DeviX</span> Control</div>
+    </a>
+    <button type="button" class="nav-toggle-btn" style="display: inline-flex; width: 38px; height: 38px; align-items: center; justify-content: center; border: 1px solid var(--border-light); border-radius: 8px; background: rgba(255,255,255,0.06);" onclick="document.getElementById('adminSidebar').classList.toggle('open')">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </div>
+  <div class="admin-layout">
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <a href="{% url 'mainadmin_dashboard' %}" class="brand-logo" style="margin-bottom: 2rem; padding-left: 0.5rem;">
+        <div class="brand-icon" style="background: linear-gradient(135deg, #ef4444, #8b5cf6);">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div class="brand-text">
+          <span>DeviX</span> Control
+        </div>
+      </a>
+
+      <nav style="flex-grow: 1;">
+        <a href="{% url 'mainadmin_dashboard' %}" class="admin-nav-item {% if request.path == '/mainadmin/' %}active{% endif %}">
+          <i class="fa-solid fa-chart-pie"></i> Overview
+        </a>
+        <a href="{% url 'mainadmin_users' %}" class="admin-nav-item {% if '/users' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-users"></i> User Management
+        </a>
+        <a href="{% url 'mainadmin_interviews' %}" class="admin-nav-item {% if '/interviews' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-microphone-lines"></i> Interview Sessions
+        </a>
+        <a href="{% url 'mainadmin_questions' %}" class="admin-nav-item {% if '/questions' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-clipboard-question"></i> Question Bank
+        </a>
+        <a href="{% url 'mainadmin_roles' %}" class="admin-nav-item {% if '/roles' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-briefcase"></i> Job Roles
+        </a>
+        <a href="{% url 'mainadmin_skills' %}" class="admin-nav-item {% if '/skills' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-layer-group"></i> Skills
+        </a>
+        <a href="{% url 'mainadmin_courses' %}" class="admin-nav-item {% if request.path == '/mainadmin/courses/' %}active{% endif %}">
+          <i class="fa-solid fa-graduation-cap"></i> Courses
+        </a>
+        <a href="{% url 'mainadmin_course_requests' %}" class="admin-nav-item {% if '/course-requests' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-cart-shopping"></i> Course Requests
+        </a>
+        <a href="{% url 'mainadmin_demo_interviews' %}" class="admin-nav-item {% if '/demo-interviews' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-video"></i> Demo Interviews
+        </a>
+        <a href="{% url 'mainadmin_quizzes' %}" class="admin-nav-item {% if '/quizzes' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-spell-check"></i> Quizzes & Tests
+        </a>
+        <a href="{% url 'mainadmin_ads' %}" class="admin-nav-item {% if '/ads' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-bullhorn"></i> Ads & Popups
+        </a>
+        <a href="{% url 'mainadmin_settings' %}" class="admin-nav-item {% if '/settings' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-sliders"></i> Platform Settings
+        </a>
+        <a href="{% url 'mainadmin_audit_logs' %}" class="admin-nav-item {% if '/audit-logs' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-clock-rotate-left"></i> Audit Logs
+        </a>
+      </nav>
+
+      <div style="border-top: 1px solid var(--border); padding-top: 1rem;">
+        <a href="{% url 'home' %}" class="admin-nav-item" target="_blank">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Visit Public Site
+        </a>
+        <a href="{% url 'mainadmin_logout' %}" class="admin-nav-item" style="color: #fca5a5;">
+          <i class="fa-solid fa-right-from-bracket" style="color: #ef4444;"></i> Admin Logout
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-content">
+      <!-- Flash Messages -->
+      {% if messages %}
+        <div style="margin-bottom: 1.5rem;">
+          {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
+              <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'error' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

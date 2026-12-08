@@ -1,0 +1,213 @@
+{% extends 'mainadmin/admin_base.html' %}
+{% block title %}Demo Interviews Management - DeviX Control{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+  <div>
+    <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 0.25rem;">Demo Interviews Management</h1>
+    <p style="color: var(--text-muted); font-size: 0.92rem;">Upload YouTube mock interview videos, configure role tags, takeaways, and questions.</p>
+  </div>
+  <div style="display: flex; gap: 0.75rem;">
+    <a href="{% url 'demo_interviews_list' %}" target="_blank" class="btn btn-outline btn-sm">
+      <i class="fa-solid fa-arrow-up-right-from-square"></i> View Candidate Library
+    </a>
+  </div>
+</div>
+
+<!-- Stats Strip -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+  <div class="card" style="padding: 1.25rem; border-left: 4px solid #06b6d4;">
+    <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Total Videos</div>
+    <div style="font-size: 1.8rem; font-weight: 800; color: #fff;">{{ total_demos }}</div>
+  </div>
+  <div class="card" style="padding: 1.25rem; border-left: 4px solid #10b981;">
+    <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Published & Live</div>
+    <div style="font-size: 1.8rem; font-weight: 800; color: #10b981;">{{ published_count }}</div>
+  </div>
+  <div class="card" style="padding: 1.25rem; border-left: 4px solid #8b5cf6;">
+    <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Drafts</div>
+    <div style="font-size: 1.8rem; font-weight: 800; color: #8b5cf6;">{{ total_demos|add:"-"|add:published_count }}</div>
+  </div>
+</div>
+
+<div class="grid-2" style="grid-template-columns: 1fr 1.3fr; align-items: start; gap: 2rem;">
+  
+  <!-- Add Demo Interview Form -->
+  <div class="card" style="padding: 1.75rem;">
+    <h3 style="font-size: 1.2rem; margin-bottom: 0.25rem; font-weight: 700; color: #fff;">
+      <i class="fa-solid fa-cloud-arrow-up" style="color: #06b6d4;"></i> Add New Demo Interview
+    </h3>
+    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem;">
+      Paste any YouTube link (full URL or youtu.be shortlink). DeviX extracts the video player automatically.
+    </p>
+
+    <form method="post">
+      {% csrf_token %}
+      
+      <div class="form-group" style="margin-bottom: 1.15rem;">
+        <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Interview Title *</label>
+        <input type="text" name="title" class="form-control" placeholder="e.g. Senior Python / Django Mock Interview - System Architecture" required>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.15rem;">
+        <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">YouTube Video Link / URL *</label>
+        <input type="text" name="youtube_url" class="form-control" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..." required>
+        <small style="color: #64748b; font-size: 0.75rem;">Supports standard YouTube watch links, short URLs, and embed URLs.</small>
+      </div>
+
+      <div class="grid-2" style="gap: 1rem; margin-bottom: 1.15rem;">
+        <div class="form-group">
+          <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Job Role</label>
+          <select name="role" class="form-control">
+            <option value="">-- Select Existing Role --</option>
+            {% for r in roles %}
+              <option value="{{ r.id }}">{{ r.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Or Custom Role Name</label>
+          <input type="text" name="role_name" class="form-control" placeholder="e.g. MERN Stack Lead">
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap: 1rem; margin-bottom: 1.15rem;">
+        <div class="form-group">
+          <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Difficulty</label>
+          <select name="difficulty" class="form-control">
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate" selected>Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Duration (Minutes)</label>
+          <input type="number" name="duration_minutes" class="form-control" value="25" min="1" max="180">
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap: 1rem; margin-bottom: 1.15rem;">
+        <div class="form-group">
+          <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Candidate Level</label>
+          <input type="text" name="candidate_level" class="form-control" value="Mid-Level (2-4 Yrs)">
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Company Context</label>
+          <input type="text" name="company_context" class="form-control" value="FAANG / Top Tech Style">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.15rem;">
+        <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Interviewer Name / Title</label>
+        <input type="text" name="interviewer_name" class="form-control" value="DeviX Senior Interviewer">
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.15rem;">
+        <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Description</label>
+        <textarea name="description" class="form-control" rows="3" placeholder="Brief outline of topics covered, candidate performance review, and interview flow..."></textarea>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.15rem;">
+        <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Key Takeaways & Lessons (1 per line)</label>
+        <textarea name="key_takeaways" class="form-control" rows="3" placeholder="Articulate clarifying questions early&#10;Analyze time & space complexities before coding&#10;Mention database indexing tradeoff"></textarea>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.15rem;">
+        <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Sample Questions Asked (1 per line)</label>
+        <textarea name="sample_questions" class="form-control" rows="3" placeholder="Explain how Django ORM avoids N+1 queries&#10;How would you design a rate limiter in Redis?&#10;Describe an incident when production crashed and your fix"></textarea>
+      </div>
+
+      <div style="display: flex; gap: 1.5rem; margin-bottom: 1.5rem; background: rgba(255, 255, 255, 0.02); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.05);">
+        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #e2e8f0; cursor: pointer;">
+          <input type="checkbox" name="is_published" checked> Live & Published
+        </label>
+        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #e2e8f0; cursor: pointer;">
+          <input type="checkbox" name="is_featured"> Featured Spotlight
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+        <i class="fa-solid fa-plus"></i> Upload & Publish Demo Interview
+      </button>
+    </form>
+  </div>
+
+  <!-- Demo Interviews Table / List -->
+  <div class="card" style="padding: 1.75rem;">
+    <h3 style="font-size: 1.2rem; margin-bottom: 1.25rem; font-weight: 700; color: #fff;">
+      Uploaded Demo Interviews ({{ total_demos }})
+    </h3>
+
+    {% if demos %}
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        {% for d in demos %}
+          <div style="display: flex; gap: 1rem; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 1rem; align-items: center; flex-wrap: wrap;">
+            
+            <!-- Video Thumbnail -->
+            <div style="width: 120px; height: 75px; border-radius: 8px; overflow: hidden; background: #000; flex-shrink: 0; position: relative;">
+              <img src="{{ d.thumbnail_url }}" alt="{{ d.title }}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='/static/images/hero_interview_session.jpg'">
+              <span style="position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.85); color: #fff; font-size: 0.65rem; padding: 2px 4px; border-radius: 4px;">
+                {{ d.duration_minutes }}m
+              </span>
+            </div>
+
+            <!-- Details -->
+            <div style="flex: 1; min-width: 220px;">
+              <div style="display: flex; gap: 0.4rem; align-items: center; margin-bottom: 0.25rem; flex-wrap: wrap;">
+                <span class="badge" style="background: rgba(6, 182, 212, 0.15); color: #22d3ee; font-size: 0.72rem; padding: 0.15rem 0.5rem;">
+                  {{ d.role_name|default:"General" }}
+                </span>
+                <span class="badge" style="background: rgba(139, 92, 246, 0.15); color: #c4b5fd; font-size: 0.72rem; padding: 0.15rem 0.5rem;">
+                  {{ d.difficulty }}
+                </span>
+                {% if d.is_published %}
+                  <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #6ee7b7; font-size: 0.72rem; padding: 0.15rem 0.5rem;">Live</span>
+                {% else %}
+                  <span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #fca5a5; font-size: 0.72rem; padding: 0.15rem 0.5rem;">Draft</span>
+                {% endif %}
+                {% if d.is_featured %}
+                  <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fcd34d; font-size: 0.72rem; padding: 0.15rem 0.5rem;">★ Featured</span>
+                {% endif %}
+              </div>
+
+              <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 0.25rem; line-height: 1.35;">
+                {{ d.title }}
+              </h4>
+
+              <div style="font-size: 0.75rem; color: #64748b; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <span><i class="fa-brands fa-youtube" style="color: #ef4444;"></i> ID: {{ d.youtube_video_id|default:"Custom URL" }}</span>
+                <span>&middot;</span>
+                <span><i class="fa-solid fa-eye"></i> {{ d.views_count }} views</span>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div style="display: flex; gap: 0.5rem; align-items: center; margin-left: auto;">
+              <a href="{% url 'demo_interview_detail' d.id %}" target="_blank" class="btn btn-outline btn-sm" title="Watch Public Page" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;">
+                <i class="fa-solid fa-play"></i> Watch
+              </a>
+              <a href="{% url 'mainadmin_demo_interview_edit' d.id %}" class="btn btn-secondary btn-sm" title="Edit Video" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;">
+                <i class="fa-solid fa-pen"></i> Edit
+              </a>
+              <form method="post" action="{% url 'mainadmin_demo_interview_delete' d.id %}" onsubmit="return confirm('Are you sure you want to delete demo interview \'{{ d.title|escapejs }}\'?');" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline btn-sm" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.4); padding: 0.4rem 0.75rem; font-size: 0.8rem;" title="Delete">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </form>
+            </div>
+
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div style="text-align: center; padding: 3rem 1.5rem; color: var(--text-muted);">
+        <i class="fa-solid fa-video-slash" style="font-size: 2.5rem; margin-bottom: 1rem; color: #64748b;"></i>
+        <h4 style="color: #fff; margin-bottom: 0.5rem;">No Demo Interviews Uploaded Yet</h4>
+        <p style="font-size: 0.88rem;">Use the form on the left to paste your first YouTube mock interview link.</p>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

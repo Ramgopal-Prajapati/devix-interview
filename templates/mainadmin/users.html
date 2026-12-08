@@ -1,0 +1,92 @@
+{% extends 'mainadmin/admin_base.html' %}
+{% block title %}User Management - DeviX Control{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+  <div>
+    <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 0.25rem;">User Management</h1>
+    <p style="color: var(--text-muted); font-size: 0.92rem;">Search registered candidate accounts and control access privileges.</p>
+  </div>
+</div>
+
+<!-- Search Bar -->
+<div class="card" style="padding: 1.25rem; margin-bottom: 1.5rem;">
+  <form method="get" style="display: flex; gap: 1rem; align-items: center;">
+    <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search by email or full name..." style="max-width: 400px;">
+    <button type="submit" class="btn btn-primary btn-sm">Search</button>
+    {% if search_query %}
+      <a href="{% url 'mainadmin_users' %}" class="btn btn-outline btn-sm">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Users Table -->
+<div class="card" style="padding: 0; overflow-x: auto;">
+  <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: left;">
+    <thead>
+      <tr style="background: var(--bg-secondary); border-bottom: 1px solid var(--border); color: var(--text-muted);">
+        <th style="padding: 1rem 1.25rem;">Candidate</th>
+        <th style="padding: 1rem 1.25rem;">Email</th>
+        <th style="padding: 1rem 1.25rem;">Role / Track</th>
+        <th style="padding: 1rem 1.25rem;">Date Joined</th>
+        <th style="padding: 1rem 1.25rem;">Status</th>
+        <th style="padding: 1rem 1.25rem; text-align: right;">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+        <tr style="border-bottom: 1px solid var(--border);">
+          <td style="padding: 1rem 1.25rem;">
+            <strong>{{ u.full_name }}</strong>
+            {% if u.is_superuser %}
+              <span class="role-badge" style="font-size: 0.7rem; border-color: #ef4444; color: #ef4444; margin-left: 0.4rem;">Superuser</span>
+            {% elif u.is_staff %}
+              <span class="role-badge" style="font-size: 0.7rem; border-color: var(--secondary); color: var(--secondary); margin-left: 0.4rem;">Staff</span>
+            {% endif %}
+          </td>
+          <td style="padding: 1rem 1.25rem; color: var(--text-secondary);">{{ u.email }}</td>
+          <td style="padding: 1rem 1.25rem; text-transform: capitalize;">{{ u.profile.role|default:"Student" }}</td>
+          <td style="padding: 1rem 1.25rem; color: var(--text-muted);">{{ u.date_joined|date:"M d, Y" }}</td>
+          <td style="padding: 1rem 1.25rem;">
+            {% if u.is_active %}
+              <span class="role-badge" style="color: var(--success); border-color: rgba(16, 185, 129, 0.4); font-size: 0.75rem;">Active</span>
+            {% else %}
+              <span class="role-badge" style="color: var(--danger); border-color: rgba(239, 68, 68, 0.4); font-size: 0.75rem;">Suspended</span>
+            {% endif %}
+          </td>
+          <td style="padding: 1rem 1.25rem; text-align: right;">
+            {% if not u.is_superuser %}
+              <form method="post" style="display: inline-block;">
+                {% csrf_token %}
+                <input type="hidden" name="toggle_user_id" value="{{ u.id }}">
+                <button type="submit" class="btn btn-outline btn-sm" style="{% if u.is_active %}color: var(--danger); border-color: rgba(239, 68, 68, 0.4);{% else %}color: var(--success); border-color: rgba(16, 185, 129, 0.4);{% endif %}">
+                  {% if u.is_active %}Suspend{% else %}Activate{% endif %}
+                </button>
+              </form>
+            {% else %}
+              <span style="font-size: 0.78rem; color: var(--text-muted);">Protected</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="6" style="padding: 2.5rem; text-align: center; color: var(--text-muted);">No users found.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Pagination -->
+{% if users.has_other_pages %}
+  <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 1.5rem;">
+    {% if users.has_previous %}
+      <a href="?page={{ users.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-outline btn-sm">&laquo; Prev</a>
+    {% endif %}
+    <span style="padding: 0.4rem 0.85rem; font-size: 0.85rem; color: var(--text-muted);">Page {{ users.number }} of {{ users.paginator.num_pages }}</span>
+    {% if users.has_next %}
+      <a href="?page={{ users.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-outline btn-sm">Next &raquo;</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

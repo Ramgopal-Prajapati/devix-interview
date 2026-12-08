@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ trainer.full_name }} - Expert Trainer Profile - DeviX{% endblock %}
+
+{% block content %}
+<div class="interview-viewport" style="min-height: calc(100vh - 70px); padding: 2.5rem 0 4rem; background: #070b18;">
+  <div class="container" style="max-width: 1240px; margin: 0 auto; padding: 0 1.25rem;">
+
+    <!-- Breadcrumb -->
+    <div style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+      <nav style="font-size: 0.85rem; color: #94a3b8; display: flex; align-items: center; gap: 0.5rem;">
+        <a href="{% url 'home' %}" style="color: #94a3b8; text-decoration: none;">Home</a>
+        <i class="fa-solid fa-chevron-right" style="font-size: 0.65rem;"></i>
+        <a href="{% url 'trainer_directory' %}" style="color: #f59e0b; text-decoration: none; font-weight: 600;">Trainers &amp; Mentors</a>
+        <i class="fa-solid fa-chevron-right" style="font-size: 0.65rem;"></i>
+        <span style="color: #cbd5e1;">{{ trainer.full_name }}</span>
+      </nav>
+      <a href="{% url 'trainer_directory' %}" class="btn btn-outline btn-sm" style="font-size: 0.82rem;">
+        <i class="fa-solid fa-arrow-left"></i> All Trainers
+      </a>
+    </div>
+
+    <!-- Trainer Hero Profile Card -->
+    <div class="card" style="background: linear-gradient(135deg, #0d1326 0%, #151a33 100%); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 18px; padding: 2.25rem; margin-bottom: 2.5rem;">
+      <div style="display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap;">
+        
+        <!-- Big Avatar -->
+        <div style="width: 110px; height: 110px; border-radius: 50%; overflow: hidden; border: 3px solid #f59e0b; flex-shrink: 0; background: #000; box-shadow: 0 10px 25px rgba(245, 158, 11, 0.25);">
+          <img src="{{ trainer.profile_image_url }}" alt="{{ trainer.full_name }}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='/static/images/devix_female_interviewer.jpg'">
+        </div>
+
+        <!-- Info -->
+        <div style="flex: 1; min-width: 280px;">
+          <div style="display: flex; gap: 0.65rem; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap;">
+            <h1 style="font-size: 1.85rem; font-weight: 800; color: #fff; margin: 0;">
+              {{ trainer.full_name }}
+            </h1>
+            {% if trainer.is_verified %}
+              <span class="badge" style="background: rgba(6, 182, 212, 0.15); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.35); font-size: 0.75rem; padding: 0.25rem 0.6rem;">
+                <i class="fa-solid fa-circle-check"></i> Verified Faculty
+              </span>
+            {% endif %}
+            <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fcd34d; font-size: 0.75rem; padding: 0.25rem 0.6rem;">
+              <i class="fa-solid fa-star"></i> {{ trainer.rating }} Rating ({{ trainer.students_count }}+ Candidates)
+            </span>
+          </div>
+
+          <p style="font-size: 1.05rem; color: #f59e0b; font-weight: 600; margin-bottom: 0.5rem;">
+            <i class="fa-solid fa-briefcase"></i> {{ trainer.headline }}
+          </p>
+
+          <p style="font-size: 0.88rem; color: #94a3b8; line-height: 1.6; margin-bottom: 1.25rem;">
+            {{ trainer.bio|linebreaksbr }}
+          </p>
+
+          <!-- Expertise Tags -->
+          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.25rem;">
+            {% for skill in trainer.expertise_areas %}
+              <span class="role-badge" style="font-size: 0.75rem; background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.1); color: #e2e8f0; padding: 0.25rem 0.65rem;">
+                <i class="fa-solid fa-check" style="color: #06b6d4;"></i> {{ skill }}
+              </span>
+            {% endfor %}
+          </div>
+
+          <!-- Social Links -->
+          <div style="display: flex; gap: 0.85rem; align-items: center; flex-wrap: wrap; font-size: 0.85rem;">
+            {% if trainer.linkedin_url %}
+              <a href="{{ trainer.linkedin_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="padding: 0.35rem 0.75rem;">
+                <i class="fa-brands fa-linkedin" style="color: #0a66c2;"></i> LinkedIn
+              </a>
+            {% endif %}
+            {% if trainer.github_url %}
+              <a href="{{ trainer.github_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="padding: 0.35rem 0.75rem;">
+                <i class="fa-brands fa-github"></i> GitHub
+              </a>
+            {% endif %}
+            {% if trainer.youtube_channel %}
+              <a href="{{ trainer.youtube_channel }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="padding: 0.35rem 0.75rem;">
+                <i class="fa-brands fa-youtube" style="color: #ef4444;"></i> YouTube
+              </a>
+            {% endif %}
+            <a href="#inquiry-section" class="btn btn-primary btn-sm" style="padding: 0.4rem 1.1rem; margin-left: auto;">
+              <i class="fa-solid fa-calendar-check"></i> Request Mock Interview
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Section Tabs: Demo Videos & Free Materials -->
+    <div style="display: grid; grid-template-columns: 1fr 380px; gap: 2rem; align-items: start;" class="trainer-detail-layout">
+      
+      <!-- Left Column: Demo Videos & Free Materials -->
+      <div>
+
+        <!-- 1. Demo Lectures / Mock Videos -->
+        <div style="margin-bottom: 3rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2 style="font-size: 1.35rem; font-weight: 700; color: #fff; margin: 0; display: flex; align-items: center; gap: 0.6rem;">
+              <i class="fa-solid fa-video" style="color: #06b6d4;"></i> Demo Lectures &amp; Mock Sessions ({{ total_videos }})
+            </h2>
+            <span style="font-size: 0.8rem; color: #94a3b8;">Streamable HD YouTube Walkthroughs</span>
+          </div>
+
+          {% if demo_videos %}
+            <div style="display: flex; flex-direction: column; gap: 2rem;">
+              {% for v in demo_videos %}
+                <div class="card" style="background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 1.5rem;">
+                  <!-- Video Embed Player -->
+                  <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background: #000; margin-bottom: 1.25rem;">
+                    <iframe 
+                      src="{{ v.embed_url }}" 
+                      title="{{ v.title }}" 
+                      style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                      allowfullscreen>
+                    </iframe>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <span class="badge" style="background: rgba(6, 182, 212, 0.15); color: #22d3ee; font-size: 0.75rem;">
+                      <i class="fa-solid fa-tag"></i> {{ v.topic }}
+                    </span>
+                    <span style="font-size: 0.8rem; color: #94a3b8;">
+                      <i class="fa-regular fa-clock"></i> {{ v.duration_minutes }} Mins &bull; {{ v.difficulty }}
+                    </span>
+                  </div>
+
+                  <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">
+                    {{ v.title }}
+                  </h3>
+                  <p style="color: #94a3b8; font-size: 0.88rem; line-height: 1.55; margin: 0;">
+                    {{ v.description }}
+                  </p>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div style="padding: 2.5rem 1.5rem; text-align: center; background: #0d1326; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.06);">
+              <i class="fa-solid fa-video-slash" style="font-size: 2rem; color: #64748b; margin-bottom: 0.75rem;"></i>
+              <p style="color: #94a3b8; font-size: 0.9rem; margin: 0;">No demo videos uploaded yet for this instructor.</p>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- 2. Free Teaching Materials & Cheat Sheets -->
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2 style="font-size: 1.35rem; font-weight: 700; color: #fff; margin: 0; display: flex; align-items: center; gap: 0.6rem;">
+              <i class="fa-solid fa-file-pdf" style="color: #10b981;"></i> Free Study Materials &amp; Cheat Sheets ({{ total_materials }})
+            </h2>
+            <span style="font-size: 0.8rem; color: #10b981; font-weight: 600;"><i class="fa-solid fa-gift"></i> 100% Free Downloads</span>
+          </div>
+
+          {% if materials %}
+            <div style="display: grid; gap: 1rem;">
+              {% for m in materials %}
+                <div class="card" style="background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 1.25rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                  
+                  <div style="display: flex; gap: 1rem; align-items: center; flex: 1; min-width: 260px;">
+                    <div style="width: 48px; height: 48px; border-radius: 10px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); display: flex; align-items: center; justify-content: center; color: #10b981; font-size: 1.35rem; flex-shrink: 0;">
+                      <i class="fa-solid fa-file-arrow-down"></i>
+                    </div>
+
+                    <div>
+                      <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.25rem;">
+                        <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #6ee7b7; font-size: 0.72rem; padding: 0.15rem 0.5rem;">
+                          {{ m.category }}
+                        </span>
+                        <span style="font-size: 0.75rem; color: #64748b;">
+                          {{ m.file_type }} &bull; {{ m.file_size_mb }} MB &bull; <i class="fa-solid fa-download"></i> {{ m.downloads_count }} downloads
+                        </span>
+                      </div>
+                      <h4 style="font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 0.25rem;">
+                        {{ m.title }}
+                      </h4>
+                      <p style="font-size: 0.82rem; color: #94a3b8; margin: 0; line-height: 1.45;">
+                        {{ m.description }}
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Download Button -->
+                  <a href="{% url 'trainer_material_download' m.id %}" class="btn btn-outline btn-sm" style="border-color: rgba(16, 185, 129, 0.4); color: #10b981; padding: 0.55rem 1.25rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem;">
+                    <i class="fa-solid fa-download"></i> Download Free
+                  </a>
+
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div style="padding: 2.5rem 1.5rem; text-align: center; background: #0d1326; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.06);">
+              <i class="fa-solid fa-folder-open" style="font-size: 2rem; color: #64748b; margin-bottom: 0.75rem;"></i>
+              <p style="color: #94a3b8; font-size: 0.9rem; margin: 0;">No study materials published yet for this mentor.</p>
+            </div>
+          {% endif %}
+        </div>
+
+      </div>
+
+      <!-- Right Column: Request 1-on-1 Mock Interview Inquiry Box -->
+      <div id="inquiry-section" style="position: sticky; top: 90px;">
+        <div class="card" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(6, 182, 212, 0.08)); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 16px; padding: 1.75rem;">
+          
+          <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(245, 158, 11, 0.2); display: flex; align-items: center; justify-content: center; color: #f59e0b; font-size: 1.2rem;">
+              <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin: 0;">Book a Mock Session</h3>
+              <span style="font-size: 0.75rem; color: #94a3b8;">Direct mentorship with {{ trainer.full_name }}</span>
+            </div>
+          </div>
+
+          <p style="font-size: 0.85rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 1.25rem;">
+            Request a personalized mock interview, resume review, or 1-on-1 system design deep dive.
+          </p>
+
+          <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="inquiry_submit" value="1">
+
+            <div class="form-group" style="margin-bottom: 1rem;">
+              <label class="form-label" style="font-size: 0.82rem;">Your Name *</label>
+              <input type="text" name="candidate_name" value="{{ user.full_name|default:'' }}" class="form-control form-control-sm" placeholder="e.g. Rahul Sharma" required>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1rem;">
+              <label class="form-label" style="font-size: 0.82rem;">Your Email *</label>
+              <input type="email" name="candidate_email" value="{{ user.email|default:'' }}" class="form-control form-control-sm" placeholder="e.g. rahul@example.com" required>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1rem;">
+              <label class="form-label" style="font-size: 0.82rem;">Target Role / Company</label>
+              <input type="text" name="target_role" class="form-control form-control-sm" placeholder="e.g. Senior Backend / Google L5">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1rem;">
+              <label class="form-label" style="font-size: 0.82rem;">Preferred Time Window</label>
+              <input type="text" name="preferred_date" class="form-control form-control-sm" placeholder="e.g. Weekends / Next Tuesday Evening">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+              <label class="form-label" style="font-size: 0.82rem;">Topics or Goals to Cover *</label>
+              <textarea name="message" class="form-control form-control-sm" rows="3" placeholder="Explain your upcoming interview date, weak areas, or what you want to practice..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; background: linear-gradient(135deg, #f59e0b, #d97706); border: none; font-weight: 700; padding: 0.75rem 1rem;">
+              <i class="fa-solid fa-paper-plane"></i> Send Mentorship Request
+            </button>
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<style>
+@media (max-width: 900px) {
+  .trainer-detail-layout {
+    grid-template-columns: 1fr !important;
+  }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,1739 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Resume Builder (ATS Optimized) - DeviX{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ==========================================================================
+     DeviX AI Resume Builder Studio Styling
+     ========================================================================== */
+  .resume-studio-header {
+    background: #090e1f;
+    border-bottom: 1px solid rgba(6, 182, 212, 0.2);
+    padding: 1rem 0;
+    position: sticky;
+    top: 64px;
+    z-index: 90;
+    backdrop-filter: blur(12px);
+  }
+
+  .studio-nav-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .template-selector-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 0.3rem 0.4rem;
+  }
+
+  .template-pill-btn {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .template-pill-btn:hover {
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .template-pill-btn.active {
+    background: #06b6d4;
+    color: #041019;
+    box-shadow: 0 0 15px rgba(6, 182, 212, 0.35);
+  }
+
+  .color-dot-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+    padding: 0;
+  }
+  .color-dot-btn.active {
+    border-color: #ffffff;
+    transform: scale(1.2);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+  }
+  .color-dot-cyan { background: #06b6d4; }
+  .color-dot-blue { background: #2563eb; }
+  .color-dot-emerald { background: #059669; }
+  .color-dot-purple { background: #7c3aed; }
+  .color-dot-slate { background: #334155; }
+
+  .ats-meter-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 0.85rem;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .ats-meter-pill:hover {
+    background: rgba(16, 185, 129, 0.2);
+  }
+
+  /* Main Workspace Layout */
+  .resume-workspace {
+    display: grid;
+    grid-template-columns: 480px 1fr;
+    gap: 1.5rem;
+    margin-top: 1.25rem;
+    margin-bottom: 3rem;
+    align-items: start;
+  }
+
+  @media (max-width: 1080px) {
+    .resume-workspace {
+      grid-template-columns: 1fr;
+    }
+    .editor-container,
+    .preview-wrapper {
+      position: static;
+      max-height: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .resume-studio-header {
+      position: static;
+    }
+    .template-selector-group {
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .preview-wrapper {
+      padding: 0.75rem;
+    }
+    .resume-paper-sheet {
+      padding: 20px 18px !important;
+      min-height: auto !important;
+      font-size: 9.5pt !important;
+    }
+  }
+
+  /* Editor Panel */
+  .editor-container {
+    background: #0d1326;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 1.25rem;
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+  }
+
+  .editor-section-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+
+  .section-toggle-header {
+    padding: 0.85rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.03);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #e2e8f0;
+  }
+
+  .section-toggle-header:hover {
+    background: rgba(6, 182, 212, 0.08);
+    color: #a5f3fc;
+  }
+
+  .section-body {
+    padding: 1rem;
+    display: block;
+  }
+  .section-body.collapsed {
+    display: none;
+  }
+
+  .ai-action-badge {
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(139, 92, 246, 0.15));
+    border: 1px solid rgba(6, 182, 212, 0.4);
+    color: #67e8f9;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .ai-action-badge:hover {
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.3), rgba(139, 92, 246, 0.3));
+    color: #fff;
+    box-shadow: 0 0 12px rgba(6, 182, 212, 0.4);
+  }
+
+  /* Live Paper Preview Container */
+  .preview-wrapper {
+    background: #080c1a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: calc(100vh - 160px);
+    position: sticky;
+    top: 140px;
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+  }
+
+  /* The actual Printable Paper Sheet */
+  .resume-paper-sheet {
+    width: 100%;
+    max-width: 800px;
+    min-height: 1050px;
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 4px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    padding: 40px 48px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.45;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+  }
+
+  /* --------------------------------------------------------------------------
+     Template 1: Modern Tech (Clean Single Column ATS Standard)
+     -------------------------------------------------------------------------- */
+  .template-modern .r-header {
+    text-align: center;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--r-accent, #06b6d4);
+  }
+  .template-modern .r-name {
+    font-size: 22pt;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+  }
+  .template-modern .r-title {
+    font-size: 12pt;
+    font-weight: 600;
+    color: var(--r-accent, #06b6d4);
+    margin-bottom: 8px;
+  }
+  .template-modern .r-contact {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    font-size: 9pt;
+    color: #475569;
+  }
+  .template-modern .r-contact a {
+    color: #475569;
+    text-decoration: none;
+  }
+  .template-modern .r-section-title {
+    font-size: 11pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--r-accent, #0f172a);
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 3px;
+    margin-top: 14px;
+    margin-bottom: 8px;
+  }
+
+  /* --------------------------------------------------------------------------
+     Template 2: Executive Elite (Corporate Navy)
+     -------------------------------------------------------------------------- */
+  .template-executive .r-header {
+    background: #0f172a;
+    color: #ffffff;
+    margin: -40px -48px 20px -48px;
+    padding: 30px 48px;
+    border-top: 4px solid var(--r-accent, #2563eb);
+  }
+  .template-executive .r-name {
+    font-size: 22pt;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 4px;
+  }
+  .template-executive .r-title {
+    font-size: 12pt;
+    font-weight: 600;
+    color: #93c5fd;
+    margin-bottom: 8px;
+  }
+  .template-executive .r-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 9pt;
+    color: #cbd5e1;
+  }
+  .template-executive .r-contact a {
+    color: #cbd5e1;
+    text-decoration: none;
+  }
+  .template-executive .r-section-title {
+    font-size: 11.5pt;
+    font-weight: 800;
+    color: #0f172a;
+    border-left: 4px solid var(--r-accent, #2563eb);
+    padding-left: 8px;
+    margin-top: 16px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* --------------------------------------------------------------------------
+     Template 3: Creative Tech Split (Two-Column Sleek)
+     -------------------------------------------------------------------------- */
+  .template-creative {
+    padding: 0;
+    display: flex;
+  }
+  .template-creative .r-left-rail {
+    width: 32%;
+    background: #f8fafc;
+    border-right: 1px solid #e2e8f0;
+    padding: 32px 24px;
+  }
+  .template-creative .r-right-main {
+    width: 68%;
+    padding: 32px 32px;
+  }
+  .template-creative .r-name {
+    font-size: 18pt;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.15;
+    margin-bottom: 4px;
+  }
+  .template-creative .r-title {
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: var(--r-accent, #7c3aed);
+    margin-bottom: 16px;
+  }
+  .template-creative .r-rail-title {
+    font-size: 9.5pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #0f172a;
+    letter-spacing: 0.6px;
+    border-bottom: 2px solid var(--r-accent, #7c3aed);
+    padding-bottom: 3px;
+    margin-top: 18px;
+    margin-bottom: 8px;
+  }
+  .template-creative .r-main-title {
+    font-size: 11pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #0f172a;
+    letter-spacing: 0.6px;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 4px;
+    margin-top: 14px;
+    margin-bottom: 8px;
+  }
+
+  /* --------------------------------------------------------------------------
+     Template 4: Silicon Valley Minimalist (High Impact Density)
+     -------------------------------------------------------------------------- */
+  .template-minimalist .r-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .template-minimalist .r-name {
+    font-size: 20pt;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.5px;
+  }
+  .template-minimalist .r-title {
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: #475569;
+  }
+  .template-minimalist .r-contact {
+    text-align: right;
+    font-size: 8.5pt;
+    color: #334155;
+    line-height: 1.4;
+  }
+  .template-minimalist .r-section-title {
+    font-size: 10pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: #f1f5f9;
+    padding: 3px 6px;
+    margin-top: 12px;
+    margin-bottom: 6px;
+    color: #0f172a;
+  }
+
+  /* General Content Elements inside resume */
+  .r-item {
+    margin-bottom: 10px;
+  }
+  .r-item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 10pt;
+  }
+  .r-item-head strong {
+    color: #0f172a;
+    font-weight: 700;
+  }
+  .r-item-sub {
+    font-size: 9pt;
+    color: #475569;
+    font-style: italic;
+    margin-bottom: 3px;
+  }
+  .r-bullets {
+    margin: 4px 0 0 16px;
+    padding: 0;
+    font-size: 9.5pt;
+    color: #334155;
+  }
+  .r-bullets li {
+    margin-bottom: 3px;
+  }
+  .r-skills-grid {
+    font-size: 9pt;
+    color: #334155;
+  }
+  .r-skills-line {
+    margin-bottom: 4px;
+  }
+  .r-skills-line strong {
+    color: #0f172a;
+  }
+
+  /* Print Stylesheet - Pure Resume Only (No Promo Banners, No Date, No Page Numbers) */
+  @media print {
+    html, body {
+      background: #ffffff !important;
+      color: #000000 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+    }
+    body::before, body::after,
+    .devix-top-banner, #devixTopBanner,
+    .ad-modal-overlay, #devixAdPopupModal,
+    .devix-navbar, .resume-studio-header, .editor-container, .devix-footer,
+    .no-print, #aiGenerateModal, #atsAuditModal, #atsDetailsModal, #roomToast, .room-toast {
+      display: none !important;
+      visibility: hidden !important;
+    }
+    main, .container, .resume-workspace {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .preview-wrapper {
+      background: #ffffff !important;
+      border: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      max-height: none !important;
+      min-height: 0 !important;
+      overflow: visible !important;
+      position: static !important;
+      display: block !important;
+    }
+    .resume-paper-sheet {
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      padding: 12mm 14mm !important;
+      margin: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-height: auto !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    @page {
+      margin: 0 !important;
+      size: A4 portrait;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="interview-viewport" style="min-height: calc(100vh - 70px); background: #070b18;">
+
+  <!-- Studio Top Navigation & Toolbar -->
+  <div class="resume-studio-header no-print">
+    <div class="container studio-nav-bar">
+      
+      <!-- Left: Title & Role -->
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <div style="width: 38px; height: 38px; border-radius: 8px; background: rgba(6, 182, 212, 0.15); border: 1px solid #06b6d4; display: flex; align-items: center; justify-content: center; color: #06b6d4; font-size: 1.1rem;">
+          <i class="fa-solid fa-file-waveform"></i>
+        </div>
+        <div>
+          <input type="text" id="resumeTitleInput" value="My ATS Technical Resume" class="form-control" style="font-size: 0.95rem; font-weight: 700; background: transparent; border: 1px solid transparent; color: #fff; padding: 0.1rem 0.4rem; border-radius: 4px;" title="Click to rename resume">
+          <span style="font-size: 0.75rem; color: #94a3b8; display: block; padding-left: 0.4rem;">
+            DeviX AI &middot; 100% ATS Parseable Architecture
+          </span>
+        </div>
+      </div>
+
+      <!-- Center: Template Selectors -->
+      <div class="template-selector-group">
+        <button type="button" class="template-pill-btn active" data-template="modern">
+          <i class="fa-solid fa-code"></i> Modern Tech
+        </button>
+        <button type="button" class="template-pill-btn" data-template="executive">
+          <i class="fa-solid fa-briefcase"></i> Executive
+        </button>
+        <button type="button" class="template-pill-btn" data-template="creative">
+          <i class="fa-solid fa-columns"></i> Two-Column
+        </button>
+        <button type="button" class="template-pill-btn" data-template="minimalist">
+          <i class="fa-solid fa-bolt"></i> Minimalist
+        </button>
+      </div>
+
+      <!-- Palette Dots -->
+      <div style="display: flex; align-items: center; gap: 0.4rem;" title="Choose Accent Color">
+        <button type="button" class="color-dot-btn color-dot-cyan active" data-color="cyan"></button>
+        <button type="button" class="color-dot-btn color-dot-blue" data-color="blue"></button>
+        <button type="button" class="color-dot-btn color-dot-emerald" data-color="emerald"></button>
+        <button type="button" class="color-dot-btn color-dot-purple" data-color="purple"></button>
+        <button type="button" class="color-dot-btn color-dot-slate" data-color="slate"></button>
+      </div>
+
+      <!-- Right: ATS Meter & Action Buttons -->
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <!-- Live ATS Score Pill -->
+        <div id="atsMeterBtn" class="ats-meter-pill" title="Click for ATS Audit breakdown">
+          <i class="fa-solid fa-shield-halved" style="color: #10b981;"></i>
+          <div>
+            <span style="font-size: 0.7rem; color: #94a3b8; display: block; line-height: 1;">ATS SCORE</span>
+            <strong id="atsScoreDisplay" style="font-size: 0.92rem; color: #10b981;">88%</strong>
+          </div>
+        </div>
+
+        <button type="button" id="saveResumeBtn" class="btn btn-outline btn-sm" style="color: #06b6d4; border-color: #06b6d4;">
+          <i class="fa-regular fa-floppy-disk"></i> Save
+        </button>
+        
+        <button type="button" id="printPdfBtn" class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #06b6d4, #8b5cf6); border: none; font-weight: 700;">
+          <i class="fa-solid fa-download"></i> Export PDF
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="resume-workspace">
+
+      <!-- ======================================================================
+           LEFT: Form Editor Panel (Accordions)
+           ====================================================================== -->
+      <div class="editor-container no-print">
+
+        <!-- AI Resume Auto-Generator Quick Action Banner -->
+        <div style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(6, 182, 212, 0.12)); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 1.15rem; margin-bottom: 1.25rem; box-shadow: 0 4px 20px rgba(0,0,0,0.2);">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: #fcd34d; font-size: 0.95rem;">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> AI ATS Resume Generator
+            </div>
+            <span style="font-size: 0.72rem; background: rgba(16, 185, 129, 0.2); color: #34d399; padding: 0.2rem 0.55rem; border-radius: 9999px; font-weight: 600;">
+              <i class="fa-solid fa-bolt"></i> 95+ ATS Score
+            </span>
+          </div>
+          <p style="font-size: 0.82rem; color: #94a3b8; line-height: 1.45; margin: 0 0 0.85rem;">
+            Enter your desired role &amp; skills — DeviX AI automatically writes Google X-Y-Z formula bullets, selects high-value keywords, and constructs your complete resume in 10 seconds.
+          </p>
+          <button type="button" id="openAiGenerateModalBtn" onclick="openAiGenerateModal()" class="btn btn-primary" style="width: 100%; justify-content: center; background: linear-gradient(135deg, #f59e0b, #d97706); border: none; font-weight: 700; padding: 0.65rem 1rem; box-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);">
+            <i class="fa-solid fa-wand-magic-sparkles" style="margin-right: 0.4rem;"></i> Generate Resume with AI
+          </button>
+        </div>
+
+        <!-- Sample Loader Quick Action -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+          <span style="font-size: 0.8rem; color: #94a3b8; font-weight: 600;">
+            <i class="fa-solid fa-sliders" style="color: #06b6d4;"></i> Quick Samples:
+          </span>
+          <div style="display: flex; gap: 0.4rem;">
+            <button type="button" id="loadTechSampleBtn" class="ai-action-badge">
+              Python / Backend
+            </button>
+            <button type="button" id="loadFrontendSampleBtn" class="ai-action-badge">
+              React / FullStack
+            </button>
+          </div>
+        </div>
+
+        <!-- 1. Target Role & Contact Details -->
+        <div class="editor-section-card">
+          <div class="section-toggle-header" onclick="toggleAccordion('secContact')">
+            <span><i class="fa-solid fa-address-card" style="color: #06b6d4; margin-right: 0.4rem;"></i> 1. Contact Information</span>
+            <i class="fa-solid fa-chevron-down" id="icon-secContact"></i>
+          </div>
+          <div id="secContact" class="section-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label class="form-label" style="font-size: 0.78rem;">Full Name *</label>
+                <input type="text" id="inpFullName" class="form-control form-control-sm" placeholder="e.g. Aarav Sharma">
+              </div>
+              <div class="form-group">
+                <label class="form-label" style="font-size: 0.78rem;">Target Job Title *</label>
+                <input type="text" id="inpJobTitle" class="form-control form-control-sm" placeholder="e.g. Full Stack Engineer">
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.5rem;">
+              <div class="form-group">
+                <label class="form-label" style="font-size: 0.78rem;">Email Address *</label>
+                <input type="email" id="inpEmail" class="form-control form-control-sm" placeholder="aarav@example.com">
+              </div>
+              <div class="form-group">
+                <label class="form-label" style="font-size: 0.78rem;">Phone Number *</label>
+                <input type="text" id="inpPhone" class="form-control form-control-sm" placeholder="+91 98765 43210">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 0.5rem;">
+              <label class="form-label" style="font-size: 0.78rem;">Location / City, Country</label>
+              <input type="text" id="inpLocation" class="form-control form-control-sm" placeholder="Bangalore, India / Open to Remote">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.5rem;">
+              <div class="form-group">
+                <label class="form-label" style="font-size: 0.78rem;">LinkedIn URL</label>
+                <input type="text" id="inpLinkedin" class="form-control form-control-sm" placeholder="https://linkedin.com/in/...">
+              </div>
+              <div class="form-group">
+                <label class="form-label" style="font-size: 0.78rem;">GitHub URL</label>
+                <input type="text" id="inpGithub" class="form-control form-control-sm" placeholder="https://github.com/...">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. AI Professional Summary -->
+        <div class="editor-section-card">
+          <div class="section-toggle-header" onclick="toggleAccordion('secSummary')">
+            <span><i class="fa-solid fa-quote-left" style="color: #06b6d4; margin-right: 0.4rem;"></i> 2. Professional Summary</span>
+            <i class="fa-solid fa-chevron-down" id="icon-secSummary"></i>
+          </div>
+          <div id="secSummary" class="section-body">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+              <span style="font-size: 0.75rem; color: #94a3b8;">3-4 lines highlighting core engineering achievements</span>
+              <button type="button" id="aiEnhanceSummaryBtn" class="ai-action-badge">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> AI Enhance Summary
+              </button>
+            </div>
+            <textarea id="inpSummary" rows="4" class="form-control form-control-sm" style="line-height: 1.5; resize: vertical;" placeholder="Write or generate your professional summary..."></textarea>
+          </div>
+        </div>
+
+        <!-- 3. Work Experience -->
+        <div class="editor-section-card">
+          <div class="section-toggle-header" onclick="toggleAccordion('secExperience')">
+            <span><i class="fa-solid fa-briefcase" style="color: #06b6d4; margin-right: 0.4rem;"></i> 3. Work Experience</span>
+            <i class="fa-solid fa-chevron-down" id="icon-secExperience"></i>
+          </div>
+          <div id="secExperience" class="section-body">
+            <div id="experienceItemsContainer"></div>
+            <button type="button" id="addExperienceBtn" class="btn btn-outline btn-sm" style="width: 100%; margin-top: 0.5rem; font-size: 0.78rem;">
+              <i class="fa-solid fa-plus"></i> Add Position
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Education -->
+        <div class="editor-section-card">
+          <div class="section-toggle-header" onclick="toggleAccordion('secEducation')">
+            <span><i class="fa-solid fa-graduation-cap" style="color: #06b6d4; margin-right: 0.4rem;"></i> 4. Education</span>
+            <i class="fa-solid fa-chevron-down" id="icon-secEducation"></i>
+          </div>
+          <div id="secEducation" class="section-body">
+            <div id="educationItemsContainer"></div>
+            <button type="button" id="addEducationBtn" class="btn btn-outline btn-sm" style="width: 100%; margin-top: 0.5rem; font-size: 0.78rem;">
+              <i class="fa-solid fa-plus"></i> Add Education
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. Skills -->
+        <div class="editor-section-card">
+          <div class="section-toggle-header" onclick="toggleAccordion('secSkills')">
+            <span><i class="fa-solid fa-screwdriver-wrench" style="color: #06b6d4; margin-right: 0.4rem;"></i> 5. Skills & Tech Stack</span>
+            <i class="fa-solid fa-chevron-down" id="icon-secSkills"></i>
+          </div>
+          <div id="secSkills" class="section-body">
+            <div style="display: flex; justify-content: flex-end; margin-bottom: 0.4rem;">
+              <button type="button" id="aiSuggestSkillsBtn" class="ai-action-badge">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> AI Suggest Keywords for Role
+              </button>
+            </div>
+            <div class="form-group" style="margin-bottom: 0.5rem;">
+              <label class="form-label" style="font-size: 0.78rem;">Technical Skills (Languages & Core Concepts)</label>
+              <input type="text" id="inpTechSkills" class="form-control form-control-sm" placeholder="Python, JavaScript, SQL, C++, Go">
+            </div>
+            <div class="form-group" style="margin-bottom: 0.5rem;">
+              <label class="form-label" style="font-size: 0.78rem;">Frameworks & Libraries</label>
+              <input type="text" id="inpFrameworks" class="form-control form-control-sm" placeholder="Django, React, FastAPI, Node.js">
+            </div>
+            <div class="form-group" style="margin-bottom: 0.5rem;">
+              <label class="form-label" style="font-size: 0.78rem;">Tools, Databases & Cloud</label>
+              <input type="text" id="inpTools" class="form-control form-control-sm" placeholder="PostgreSQL, Redis, Docker, Git, AWS, Linux">
+            </div>
+            <div class="form-group">
+              <label class="form-label" style="font-size: 0.78rem;">Soft Skills & Methodologies</label>
+              <input type="text" id="inpSoftSkills" class="form-control form-control-sm" placeholder="System Architecture, Agile/Scrum, Code Review">
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. Projects -->
+        <div class="editor-section-card">
+          <div class="section-toggle-header" onclick="toggleAccordion('secProjects')">
+            <span><i class="fa-solid fa-diagram-project" style="color: #06b6d4; margin-right: 0.4rem;"></i> 6. Technical Projects</span>
+            <i class="fa-solid fa-chevron-down" id="icon-secProjects"></i>
+          </div>
+          <div id="secProjects" class="section-body">
+            <div id="projectItemsContainer"></div>
+            <button type="button" id="addProjectBtn" class="btn btn-outline btn-sm" style="width: 100%; margin-top: 0.5rem; font-size: 0.78rem;">
+              <i class="fa-solid fa-plus"></i> Add Project
+            </button>
+          </div>
+        </div>
+
+        <!-- 7. Certifications -->
+        <div class="editor-section-card">
+          <div class="section-toggle-header" onclick="toggleAccordion('secCerts')">
+            <span><i class="fa-solid fa-certificate" style="color: #06b6d4; margin-right: 0.4rem;"></i> 7. Certifications</span>
+            <i class="fa-solid fa-chevron-down" id="icon-secCerts"></i>
+          </div>
+          <div id="secCerts" class="section-body">
+            <div id="certItemsContainer"></div>
+            <button type="button" id="addCertBtn" class="btn btn-outline btn-sm" style="width: 100%; margin-top: 0.5rem; font-size: 0.78rem;">
+              <i class="fa-solid fa-plus"></i> Add Certification
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ======================================================================
+           RIGHT: Live A4 Printable Preview Sheet
+           ====================================================================== -->
+      <div class="preview-wrapper">
+        <div id="resumePaper" class="resume-paper-sheet template-modern">
+          <!-- Dynamic Content Rendered Here via JS -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ATS Audit Modal -->
+  <div id="atsAuditModal" class="voice-modal-overlay no-print">
+    <div class="voice-modal-card" style="max-width: 520px; padding: 1.75rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.75rem;">
+        <h3 style="margin: 0; font-size: 1.2rem; color: #fff; display: flex; align-items: center; gap: 0.5rem;">
+          <i class="fa-solid fa-shield-halved" style="color: #10b981;"></i> ATS Compatibility Audit
+        </h3>
+        <button type="button" onclick="closeAtsModal()" class="dock-btn-close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 10px; padding: 1rem; margin-bottom: 1rem;">
+        <div>
+          <span style="font-size: 0.8rem; color: #94a3b8; display: block;">Calculated Parse Score</span>
+          <strong id="modalAtsScore" style="font-size: 1.6rem; color: #10b981;">88%</strong>
+        </div>
+        <span id="modalAtsTier" class="role-badge" style="background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4);">
+          Elite ATS Tier (Top 5%)
+        </span>
+      </div>
+
+      <div style="margin-bottom: 1rem;">
+        <strong style="font-size: 0.85rem; color: #6ee7b7; display: block; margin-bottom: 0.4rem;">
+          <i class="fa-solid fa-check-circle"></i> Identified ATS Strengths:
+        </strong>
+        <ul id="modalAtsStrengths" style="margin: 0; padding-left: 1.2rem; font-size: 0.8rem; color: #cbd5e1; line-height: 1.5;">
+        </ul>
+      </div>
+
+      <div>
+        <strong style="font-size: 0.85rem; color: #f59e0b; display: block; margin-bottom: 0.4rem;">
+          <i class="fa-solid fa-triangle-exclamation"></i> Optimization Recommendations:
+        </strong>
+        <ul id="modalAtsFeedback" style="margin: 0; padding-left: 1.2rem; font-size: 0.8rem; color: #cbd5e1; line-height: 1.5;">
+        </ul>
+      </div>
+
+      <div style="margin-top: 1.25rem; text-align: right;">
+        <button type="button" onclick="closeAtsModal()" class="btn btn-primary btn-sm">
+          Got It
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI ATS Resume Auto-Generator Modal -->
+  <div id="aiGenerateModal" class="voice-modal-overlay no-print">
+    <div class="voice-modal-card" style="max-width: 580px; padding: 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.85rem;">
+        <div>
+          <h3 style="margin: 0; font-size: 1.25rem; color: #fff; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-wand-magic-sparkles" style="color: #f59e0b;"></i> Auto-Generate ATS Resume
+          </h3>
+          <span style="font-size: 0.78rem; color: #94a3b8;">Provide your career targets — DeviX AI constructs a 95+ ATS score resume</span>
+        </div>
+        <button type="button" onclick="closeAiGenerateModal()" class="dock-btn-close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="aiGenerateForm" onsubmit="runAiGenerateResume(event)">
+        <!-- Candidate Full Name & Experience -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div>
+            <label class="form-label" style="font-size: 0.8rem; color: #cbd5e1;">Your Full Name *</label>
+            <input type="text" id="aiGenFullName" required class="form-control form-control-sm" placeholder="e.g. Aarav Patel">
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 0.8rem; color: #cbd5e1;">Years of Experience *</label>
+            <select id="aiGenExpYears" class="form-control form-control-sm">
+              <option value="1">0-1 Years (Fresher / Junior)</option>
+              <option value="3" selected>2-4 Years (Mid-Level Engineer)</option>
+              <option value="6">5-8 Years (Senior Engineer)</option>
+              <option value="10">8+ Years (Staff / Lead Architect)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Target Job Title with Quick Preset Chips -->
+        <div style="margin-bottom: 1rem;">
+          <label class="form-label" style="font-size: 0.8rem; color: #cbd5e1;">Target Job Title / Specialization *</label>
+          <input type="text" id="aiGenTargetRole" required class="form-control form-control-sm" placeholder="e.g. Python Backend Engineer">
+          <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.4rem;">
+            <span class="skill-tag" style="background: rgba(255,255,255,0.06); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.72rem; color: #94a3b8; cursor: pointer;" onclick="setAiRolePreset('Full Stack Software Engineer')">+ Full Stack</span>
+            <span class="skill-tag" style="background: rgba(255,255,255,0.06); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.72rem; color: #94a3b8; cursor: pointer;" onclick="setAiRolePreset('Python / Django Backend Engineer')">+ Python/Django</span>
+            <span class="skill-tag" style="background: rgba(255,255,255,0.06); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.72rem; color: #94a3b8; cursor: pointer;" onclick="setAiRolePreset('React / Frontend Web Developer')">+ React/Frontend</span>
+            <span class="skill-tag" style="background: rgba(255,255,255,0.06); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.72rem; color: #94a3b8; cursor: pointer;" onclick="setAiRolePreset('Data Scientist / AI Engineer')">+ AI &amp; Data Science</span>
+            <span class="skill-tag" style="background: rgba(255,255,255,0.06); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.72rem; color: #94a3b8; cursor: pointer;" onclick="setAiRolePreset('DevOps &amp; Cloud Infrastructure Architect')">+ DevOps &amp; Cloud</span>
+          </div>
+        </div>
+
+        <!-- Key Skills or Technologies -->
+        <div style="margin-bottom: 1rem;">
+          <label class="form-label" style="font-size: 0.8rem; color: #cbd5e1;">Key Skills &amp; Tools You Know (comma-separated)</label>
+          <input type="text" id="aiGenSkills" class="form-control form-control-sm" placeholder="e.g. Python, Django, PostgreSQL, Redis, Docker, AWS, React">
+        </div>
+
+        <!-- Template Preference -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+          <div>
+            <label class="form-label" style="font-size: 0.8rem; color: #cbd5e1;">Target Profile / Level</label>
+            <input type="text" id="aiGenCompany" class="form-control form-control-sm" placeholder="e.g. FAANG / Product Startup">
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 0.8rem; color: #cbd5e1;">Choose ATS Template</label>
+            <select id="aiGenTemplate" class="form-control form-control-sm">
+              <option value="modern" selected>Modern Tech (Single-Column)</option>
+              <option value="executive">Executive Elite (Corporate)</option>
+              <option value="creative">Two-Column Sleek</option>
+              <option value="minimalist">Silicon Valley Minimalist</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; justify-content: flex-end; align-items: center;">
+          <button type="button" onclick="closeAiGenerateModal()" class="btn btn-outline btn-sm">
+            Cancel
+          </button>
+          <button type="submit" id="aiGenSubmitBtn" class="btn btn-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; font-weight: 700; padding: 0.65rem 1.5rem;">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate ATS Resume Now
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="roomToast" class="room-toast no-print"></div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Initial Data passed from Django
+  const initialResumeData = {{ initial_data_json|safe }};
+  const resumeId = {{ resume_id|default:"null" }};
+  const csrfToken = "{{ csrf_token }}";
+
+  let activeData = { ...initialResumeData };
+  let activeTemplate = activeData.template_choice || 'modern';
+  let activeColor = activeData.color_theme || 'cyan';
+
+  const colorHexMap = {
+    cyan: '#06b6d4',
+    blue: '#2563eb',
+    emerald: '#059669',
+    purple: '#7c3aed',
+    slate: '#334155'
+  };
+
+  function toggleAccordion(id) {
+    const el = document.getElementById(id);
+    const icon = document.getElementById('icon-' + id);
+    if (!el) return;
+    el.classList.toggle('collapsed');
+    if (icon) {
+      icon.classList.toggle('fa-chevron-down');
+      icon.classList.toggle('fa-chevron-right');
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('roomToast');
+    if (!t) return;
+    t.innerHTML = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function openAtsModal() {
+    const m = document.getElementById('atsAuditModal');
+    if (m) m.classList.add('open');
+  }
+
+  function closeAtsModal() {
+    const m = document.getElementById('atsAuditModal');
+    if (m) m.classList.remove('open');
+  }
+
+  function openAiGenerateModal() {
+    const m = document.getElementById('aiGenerateModal');
+    if (m) {
+      m.classList.add('open');
+      const nameInput = document.getElementById('aiGenFullName');
+      if (nameInput && !nameInput.value) {
+        nameInput.value = activeData.full_name || '';
+      }
+      const roleInput = document.getElementById('aiGenTargetRole');
+      if (roleInput && !roleInput.value) {
+        roleInput.value = activeData.target_role || activeData.job_title || '';
+      }
+    }
+  }
+
+  function closeAiGenerateModal() {
+    const m = document.getElementById('aiGenerateModal');
+    if (m) m.classList.remove('open');
+  }
+
+  function setAiRolePreset(role) {
+    const rInput = document.getElementById('aiGenTargetRole');
+    if (rInput) rInput.value = role;
+  }
+
+  async function runAiGenerateResume(e) {
+    if (e) e.preventDefault();
+    const btn = document.getElementById('aiGenSubmitBtn');
+    const origHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating with AI...';
+
+    const payload = {
+      full_name: document.getElementById('aiGenFullName').value.trim(),
+      target_role: document.getElementById('aiGenTargetRole').value.trim(),
+      years_of_experience: document.getElementById('aiGenExpYears').value,
+      key_skills: document.getElementById('aiGenSkills').value.trim(),
+      target_company: document.getElementById('aiGenCompany').value.trim(),
+      template_choice: document.getElementById('aiGenTemplate').value,
+      location: activeData.location || '',
+      email: activeData.email || '',
+      phone: activeData.phone || ''
+    };
+
+    try {
+      const res = await fetch('/api/resumes/auto-generate/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success && data.resume) {
+        activeData = { ...activeData, ...data.resume };
+        activeTemplate = data.resume.template_choice || 'modern';
+        
+        // Update template pill buttons
+        document.querySelectorAll('.template-pill-btn').forEach(b => {
+          if (b.getAttribute('data-template') === activeTemplate) {
+            b.classList.add('active');
+          } else {
+            b.classList.remove('active');
+          }
+        });
+
+        populateForm();
+        renderResumeSheet();
+        debounceAtsRecalculation();
+        closeAiGenerateModal();
+        showToast(`<i class="fa-solid fa-circle-check" style="color: #10b981;"></i> DeviX AI generated your ATS resume (${data.ats_eval ? data.ats_eval.score : 94}% ATS score)!`);
+      } else {
+        showToast('<i class="fa-solid fa-triangle-exclamation" style="color: #ef4444;"></i> Generation failed: ' + (data.error || 'Please try again.'));
+      }
+    } catch (err) {
+      console.error(err);
+      showToast('<i class="fa-solid fa-triangle-exclamation" style="color: #ef4444;"></i> Network error while generating resume.');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+
+  // Populate form fields with data
+  function populateForm() {
+    document.getElementById('resumeTitleInput').value = activeData.title || '';
+    document.getElementById('inpFullName').value = activeData.full_name || '';
+    document.getElementById('inpJobTitle').value = activeData.job_title || '';
+    document.getElementById('inpEmail').value = activeData.email || '';
+    document.getElementById('inpPhone').value = activeData.phone || '';
+    document.getElementById('inpLocation').value = activeData.location || '';
+    document.getElementById('inpLinkedin').value = activeData.linkedin_url || '';
+    document.getElementById('inpGithub').value = activeData.github_url || '';
+    document.getElementById('inpSummary').value = activeData.summary || '';
+
+    const skills = activeData.skills || {};
+    document.getElementById('inpTechSkills').value = (skills.technical_skills || []).join(', ');
+    document.getElementById('inpFrameworks').value = (skills.frameworks || []).join(', ');
+    document.getElementById('inpTools').value = (skills.tools_databases || []).join(', ');
+    document.getElementById('inpSoftSkills').value = (skills.soft_skills || []).join(', ');
+
+    renderExperienceInputs();
+    renderEducationInputs();
+    renderProjectInputs();
+    renderCertInputs();
+  }
+
+  // Collect current inputs back into activeData
+  function readFormData() {
+    activeData.title = document.getElementById('resumeTitleInput').value.trim();
+    activeData.full_name = document.getElementById('inpFullName').value.trim();
+    activeData.job_title = document.getElementById('inpJobTitle').value.trim();
+    activeData.email = document.getElementById('inpEmail').value.trim();
+    activeData.phone = document.getElementById('inpPhone').value.trim();
+    activeData.location = document.getElementById('inpLocation').value.trim();
+    activeData.linkedin_url = document.getElementById('inpLinkedin').value.trim();
+    activeData.github_url = document.getElementById('inpGithub').value.trim();
+    activeData.summary = document.getElementById('inpSummary').value.trim();
+
+    activeData.skills = {
+      technical_skills: document.getElementById('inpTechSkills').value.split(',').map(s => s.trim()).filter(Boolean),
+      frameworks: document.getElementById('inpFrameworks').value.split(',').map(s => s.trim()).filter(Boolean),
+      tools_databases: document.getElementById('inpTools').value.split(',').map(s => s.trim()).filter(Boolean),
+      soft_skills: document.getElementById('inpSoftSkills').value.split(',').map(s => s.trim()).filter(Boolean)
+    };
+    activeData.template_choice = activeTemplate;
+    activeData.color_theme = activeColor;
+  }
+
+  // Render Experiences Editor Blocks
+  function renderExperienceInputs() {
+    const container = document.getElementById('experienceItemsContainer');
+    if (!container) return;
+    container.innerHTML = '';
+
+    (activeData.experiences || []).forEach((exp, idx) => {
+      const card = document.createElement('div');
+      card.style.cssText = 'background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.75rem; margin-bottom: 0.75rem;';
+      const bulletsText = Array.isArray(exp.bullet_points) ? exp.bullet_points.join('\n') : (exp.bullet_points || '');
+
+      card.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <strong style="color: #a5f3fc; font-size: 0.85rem;">Job #${idx + 1}</strong>
+          <button type="button" onclick="removeExperience(${idx})" style="background: none; border: none; color: #ef4444; font-size: 0.8rem; cursor: pointer;" title="Delete Position">
+            <i class="fa-solid fa-trash"></i> Remove
+          </button>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+          <input type="text" value="${exp.company || ''}" oninput="updateExpField(${idx}, 'company', this.value)" class="form-control form-control-sm" placeholder="Company Name">
+          <input type="text" value="${exp.position || ''}" oninput="updateExpField(${idx}, 'position', this.value)" class="form-control form-control-sm" placeholder="Role / Position">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.4rem;">
+          <input type="text" value="${exp.location || ''}" oninput="updateExpField(${idx}, 'location', this.value)" class="form-control form-control-sm" placeholder="Location">
+          <div style="display: flex; gap: 0.3rem;">
+            <input type="text" value="${exp.start_date || ''}" oninput="updateExpField(${idx}, 'start_date', this.value)" class="form-control form-control-sm" placeholder="Start (e.g. 2022)">
+            <input type="text" value="${exp.end_date || ''}" oninput="updateExpField(${idx}, 'end_date', this.value)" class="form-control form-control-sm" placeholder="End / Present">
+          </div>
+        </div>
+        <div style="margin-top: 0.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+            <label style="font-size: 0.72rem; color: #94a3b8; margin: 0;">Achievements (One bullet per line):</label>
+            <button type="button" onclick="aiEnhanceExpBullets(${idx})" class="ai-action-badge" style="font-size: 0.7rem; padding: 0.15rem 0.4rem;">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> AI Enhance Bullets
+            </button>
+          </div>
+          <textarea rows="3" oninput="updateExpBullets(${idx}, this.value)" class="form-control form-control-sm" style="line-height: 1.4; resize: vertical;">${bulletsText}</textarea>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function updateExpField(idx, field, val) {
+    if (activeData.experiences && activeData.experiences[idx]) {
+      activeData.experiences[idx][field] = val;
+      renderResumeSheet();
+    }
+  }
+
+  function updateExpBullets(idx, val) {
+    if (activeData.experiences && activeData.experiences[idx]) {
+      activeData.experiences[idx].bullet_points = val.split('\n').filter(b => b.trim());
+      renderResumeSheet();
+    }
+  }
+
+  function removeExperience(idx) {
+    activeData.experiences.splice(idx, 1);
+    renderExperienceInputs();
+    renderResumeSheet();
+  }
+
+  // Render Education Blocks
+  function renderEducationInputs() {
+    const container = document.getElementById('educationItemsContainer');
+    if (!container) return;
+    container.innerHTML = '';
+
+    (activeData.educations || []).forEach((edu, idx) => {
+      const card = document.createElement('div');
+      card.style.cssText = 'background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.75rem; margin-bottom: 0.75rem;';
+      card.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <strong style="color: #a5f3fc; font-size: 0.85rem;">Degree #${idx + 1}</strong>
+          <button type="button" onclick="removeEducation(${idx})" style="background: none; border: none; color: #ef4444; font-size: 0.8rem; cursor: pointer;">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+        <input type="text" value="${edu.institution || ''}" oninput="updateEduField(${idx}, 'institution', this.value)" class="form-control form-control-sm" placeholder="University / College" style="margin-bottom: 0.4rem;">
+        <input type="text" value="${edu.degree || ''}" oninput="updateEduField(${idx}, 'degree', this.value)" class="form-control form-control-sm" placeholder="Degree / Major" style="margin-bottom: 0.4rem;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+          <input type="text" value="${edu.start_date || ''} - ${edu.end_date || ''}" oninput="updateEduDates(${idx}, this.value)" class="form-control form-control-sm" placeholder="2018 - 2022">
+          <input type="text" value="${edu.gpa || ''}" oninput="updateEduField(${idx}, 'gpa', this.value)" class="form-control form-control-sm" placeholder="GPA / CGPA">
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function updateEduField(idx, field, val) {
+    if (activeData.educations && activeData.educations[idx]) {
+      activeData.educations[idx][field] = val;
+      renderResumeSheet();
+    }
+  }
+
+  function updateEduDates(idx, val) {
+    if (activeData.educations && activeData.educations[idx]) {
+      const parts = val.split('-');
+      activeData.educations[idx].start_date = (parts[0] || '').trim();
+      activeData.educations[idx].end_date = (parts[1] || '').trim();
+      renderResumeSheet();
+    }
+  }
+
+  function removeEducation(idx) {
+    activeData.educations.splice(idx, 1);
+    renderEducationInputs();
+    renderResumeSheet();
+  }
+
+  // Render Projects Blocks
+  function renderProjectInputs() {
+    const container = document.getElementById('projectItemsContainer');
+    if (!container) return;
+    container.innerHTML = '';
+
+    (activeData.projects || []).forEach((proj, idx) => {
+      const card = document.createElement('div');
+      card.style.cssText = 'background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.75rem; margin-bottom: 0.75rem;';
+      card.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <strong style="color: #a5f3fc; font-size: 0.85rem;">Project #${idx + 1}</strong>
+          <button type="button" onclick="removeProject(${idx})" style="background: none; border: none; color: #ef4444; font-size: 0.8rem; cursor: pointer;">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.4rem;">
+          <input type="text" value="${proj.name || ''}" oninput="updateProjField(${idx}, 'name', this.value)" class="form-control form-control-sm" placeholder="Project Name">
+          <input type="text" value="${proj.tech_stack || ''}" oninput="updateProjField(${idx}, 'tech_stack', this.value)" class="form-control form-control-sm" placeholder="Tech Stack (e.g. Django, React)">
+        </div>
+        <textarea rows="2" oninput="updateProjField(${idx}, 'description', this.value)" class="form-control form-control-sm" placeholder="Project description & key features">${proj.description || ''}</textarea>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.4rem;">
+          <input type="text" value="${proj.live_url || ''}" oninput="updateProjField(${idx}, 'live_url', this.value)" class="form-control form-control-sm" placeholder="Live Demo Link">
+          <input type="text" value="${proj.repo_url || ''}" oninput="updateProjField(${idx}, 'repo_url', this.value)" class="form-control form-control-sm" placeholder="GitHub Repository">
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function updateProjField(idx, field, val) {
+    if (activeData.projects && activeData.projects[idx]) {
+      activeData.projects[idx][field] = val;
+      renderResumeSheet();
+    }
+  }
+
+  function removeProject(idx) {
+    activeData.projects.splice(idx, 1);
+    renderProjectInputs();
+    renderResumeSheet();
+  }
+
+  // Render Certifications
+  function renderCertInputs() {
+    const container = document.getElementById('certItemsContainer');
+    if (!container) return;
+    container.innerHTML = '';
+
+    (activeData.certifications || []).forEach((c, idx) => {
+      const card = document.createElement('div');
+      card.style.cssText = 'background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.6rem; margin-bottom: 0.5rem; display: flex; gap: 0.4rem; align-items: center;';
+      card.innerHTML = `
+        <input type="text" value="${c.name || ''}" oninput="updateCertField(${idx}, 'name', this.value)" class="form-control form-control-sm" placeholder="Certificate Name" style="flex: 2;">
+        <input type="text" value="${c.issuer || ''}" oninput="updateCertField(${idx}, 'issuer', this.value)" class="form-control form-control-sm" placeholder="Issuer (e.g. AWS)" style="flex: 1;">
+        <input type="text" value="${c.issue_date || ''}" oninput="updateCertField(${idx}, 'issue_date', this.value)" class="form-control form-control-sm" placeholder="Year" style="width: 70px;">
+        <button type="button" onclick="removeCert(${idx})" style="background: none; border: none; color: #ef4444; cursor: pointer; padding: 0.2rem 0.4rem;">
+          <i class="fa-solid fa-trash"></i>
+        </button>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function updateCertField(idx, field, val) {
+    if (activeData.certifications && activeData.certifications[idx]) {
+      activeData.certifications[idx][field] = val;
+      renderResumeSheet();
+    }
+  }
+
+  function removeCert(idx) {
+    activeData.certifications.splice(idx, 1);
+    renderCertInputs();
+    renderResumeSheet();
+  }
+
+  // ==========================================================================
+  // RENDER THE ACTIVE ATS TEMPLATE ON THE RESUME SHEET
+  // ==========================================================================
+  function escapeHtml(val) {
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeUrl(url) {
+    const s = String(url ?? '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s)) return escapeHtml(s);
+    if (s.startsWith('/') && !s.startsWith('//')) return escapeHtml(s);
+    return '#';
+  }
+
+  function renderResumeSheet() {
+    readFormData();
+    const sheet = document.getElementById('resumePaper');
+    if (!sheet) return;
+
+    sheet.className = `resume-paper-sheet template-${activeTemplate}`;
+    const hex = colorHexMap[activeColor] || '#06b6d4';
+    sheet.style.setProperty('--r-accent', hex);
+
+    const d = activeData;
+    const name = escapeHtml(d.full_name || 'Your Full Name');
+    const title = escapeHtml(d.job_title || 'Software Professional');
+    const email = escapeHtml(d.email || 'email@example.com');
+    const phone = escapeHtml(d.phone || '+91 98765 43210');
+    const loc = escapeHtml(d.location || 'India');
+    const linkedin = d.linkedin_url ? `<a href="${safeUrl(d.linkedin_url)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>` : '';
+    const github = d.github_url ? `<a href="${safeUrl(d.github_url)}" target="_blank" rel="noopener noreferrer">GitHub</a>` : '';
+    const portfolio = d.portfolio_url ? `<a href="${safeUrl(d.portfolio_url)}" target="_blank" rel="noopener noreferrer">Portfolio</a>` : '';
+
+    // Contact Links Line
+    const contactLinks = [email, phone, loc, linkedin, github, portfolio].filter(Boolean).join(' &bull; ');
+
+    // Skills HTML
+    const skills = d.skills || {};
+    let skillsHtml = '';
+    if (skills.technical_skills && skills.technical_skills.length) {
+      skillsHtml += `<div class="r-skills-line"><strong>Languages & Core:</strong> ${skills.technical_skills.map(escapeHtml).join(', ')}</div>`;
+    }
+    if (skills.frameworks && skills.frameworks.length) {
+      skillsHtml += `<div class="r-skills-line"><strong>Frameworks:</strong> ${skills.frameworks.map(escapeHtml).join(', ')}</div>`;
+    }
+    if (skills.tools_databases && skills.tools_databases.length) {
+      skillsHtml += `<div class="r-skills-line"><strong>Tools & Cloud:</strong> ${skills.tools_databases.map(escapeHtml).join(', ')}</div>`;
+    }
+    if (skills.soft_skills && skills.soft_skills.length) {
+      skillsHtml += `<div class="r-skills-line"><strong>Methodologies:</strong> ${skills.soft_skills.map(escapeHtml).join(', ')}</div>`;
+    }
+
+    // Experiences HTML
+    let expHtml = '';
+    (d.experiences || []).forEach(exp => {
+      const bullets = Array.isArray(exp.bullet_points) ? exp.bullet_points : [exp.bullet_points];
+      const bulletsLi = bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('');
+      expHtml += `
+        <div class="r-item">
+          <div class="r-item-head">
+            <strong>${escapeHtml(exp.position || 'Position')}</strong>
+            <span>${escapeHtml(exp.start_date || '')} &ndash; ${escapeHtml(exp.end_date || 'Present')}</span>
+          </div>
+          <div class="r-item-sub">${escapeHtml(exp.company || 'Company')} &bull; ${escapeHtml(exp.location || '')}</div>
+          <ul class="r-bullets">${bulletsLi}</ul>
+        </div>
+      `;
+    });
+
+    // Education HTML
+    let eduHtml = '';
+    (d.educations || []).forEach(edu => {
+      eduHtml += `
+        <div class="r-item">
+          <div class="r-item-head">
+            <strong>${escapeHtml(edu.degree || 'Degree')}</strong>
+            <span>${escapeHtml(edu.start_date || '')} &ndash; ${escapeHtml(edu.end_date || '')}</span>
+          </div>
+          <div class="r-item-sub">${escapeHtml(edu.institution || 'University')} ${edu.gpa ? '&bull; GPA: ' + escapeHtml(edu.gpa) : ''}</div>
+          ${edu.highlights ? `<p style="margin: 2px 0 0 0; font-size: 8.5pt; color: #475569;">${escapeHtml(edu.highlights)}</p>` : ''}
+        </div>
+      `;
+    });
+
+    // Projects HTML
+    let projHtml = '';
+    (d.projects || []).forEach(proj => {
+      const links = [
+        proj.live_url ? `<a href="${safeUrl(proj.live_url)}" target="_blank" rel="noopener noreferrer" style="color: ${hex}; text-decoration: none;">[Live Demo]</a>` : '',
+        proj.repo_url ? `<a href="${safeUrl(proj.repo_url)}" target="_blank" rel="noopener noreferrer" style="color: ${hex}; text-decoration: none;">[Code]</a>` : ''
+      ].filter(Boolean).join(' ');
+
+      projHtml += `
+        <div class="r-item">
+          <div class="r-item-head">
+            <strong>${escapeHtml(proj.name || 'Project Name')}</strong>
+            <span>${links}</span>
+          </div>
+          <div class="r-item-sub" style="font-style: normal; color: #64748b;"><strong>Tech:</strong> ${escapeHtml(proj.tech_stack || '')}</div>
+          <p style="margin: 2px 0 0 0; font-size: 9pt; color: #334155;">${escapeHtml(proj.description || '')}</p>
+        </div>
+      `;
+    });
+
+    // Certifications HTML
+    let certHtml = '';
+    if (d.certifications && d.certifications.length) {
+      const certLines = d.certifications.map(c => `<li><strong>${escapeHtml(c.name)}</strong> &ndash; ${escapeHtml(c.issuer)} (${escapeHtml(c.issue_date || '')})</li>`).join('');
+      certHtml = `
+        <div class="r-section-title">Certifications & Honors</div>
+        <ul class="r-bullets" style="margin-top: 4px;">${certLines}</ul>
+      `;
+    }
+
+    // ------------------------------------------------------------------------
+    // Construct HTML according to template
+    // ------------------------------------------------------------------------
+    if (activeTemplate === 'creative') {
+      // Two-Column Split Layout
+      sheet.innerHTML = `
+        <div class="r-left-rail">
+          <div class="r-name">${name}</div>
+          <div class="r-title">${title}</div>
+
+          <div class="r-rail-title">Contact</div>
+          <div style="font-size: 8.5pt; color: #475569; line-height: 1.6;">
+            <div><i class="fa-solid fa-envelope" style="width: 14px;"></i> ${email}</div>
+            <div><i class="fa-solid fa-phone" style="width: 14px;"></i> ${phone}</div>
+            <div><i class="fa-solid fa-location-dot" style="width: 14px;"></i> ${loc}</div>
+            ${d.linkedin_url ? `<div><i class="fa-brands fa-linkedin" style="width: 14px;"></i> <a href="${safeUrl(d.linkedin_url)}" target="_blank" rel="noopener noreferrer">Profile</a></div>` : ''}
+            ${d.github_url ? `<div><i class="fa-brands fa-github" style="width: 14px;"></i> <a href="${safeUrl(d.github_url)}" target="_blank" rel="noopener noreferrer">Repos</a></div>` : ''}
+          </div>
+
+          <div class="r-rail-title">Education</div>
+          ${eduHtml}
+
+          <div class="r-rail-title">Skills & Tools</div>
+          <div class="r-skills-grid" style="font-size: 8.5pt;">${skillsHtml}</div>
+
+          ${certHtml ? `<div class="r-rail-title">Certifications</div><ul class="r-bullets" style="font-size: 8.5pt; margin-left: 12px;">${d.certifications.map(c => `<li>${escapeHtml(c.name)}</li>`).join('')}</ul>` : ''}
+        </div>
+
+        <div class="r-right-main">
+          ${d.summary ? `<div class="r-main-title">Professional Summary</div><p style="margin: 0 0 12px 0; font-size: 9.5pt; color: #334155;">${escapeHtml(d.summary)}</p>` : ''}
+          ${expHtml ? `<div class="r-main-title">Experience</div>${expHtml}` : ''}
+          ${projHtml ? `<div class="r-main-title">Featured Projects</div>${projHtml}` : ''}
+        </div>
+      `;
+    } else {
+      // Single-Column Layouts (modern, executive, minimalist)
+      sheet.innerHTML = `
+        <div class="r-header">
+          <div class="r-name">${name}</div>
+          <div class="r-title">${title}</div>
+          <div class="r-contact">${contactLinks}</div>
+        </div>
+
+        ${d.summary ? `<div class="r-section-title">Professional Summary</div><p style="margin: 0 0 10px 0; font-size: 9.5pt; color: #334155; line-height: 1.45;">${escapeHtml(d.summary)}</p>` : ''}
+
+        ${skillsHtml ? `<div class="r-section-title">Technical Expertise</div><div class="r-skills-grid">${skillsHtml}</div>` : ''}
+
+        ${expHtml ? `<div class="r-section-title">Professional Experience</div>${expHtml}` : ''}
+
+        ${projHtml ? `<div class="r-section-title">Key Engineering Projects</div>${projHtml}` : ''}
+
+        ${eduHtml ? `<div class="r-section-title">Education</div>${eduHtml}` : ''}
+
+        ${certHtml}
+      `;
+    }
+
+    // Trigger debounced ATS recalculation
+    debounceAtsRecalculation();
+  }
+
+  // Debounced ATS score updater
+  let atsTimer = null;
+  function debounceAtsRecalculation() {
+    clearTimeout(atsTimer);
+    atsTimer = setTimeout(() => {
+      fetch('/api/resumes/calculate-ats/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+        body: JSON.stringify(activeData)
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.success && res.eval) {
+          const ev = res.eval;
+          document.getElementById('atsScoreDisplay').textContent = ev.score + '%';
+          document.getElementById('atsScoreDisplay').style.color = ev.badge_color;
+          document.getElementById('modalAtsScore').textContent = ev.score + '%';
+          document.getElementById('modalAtsScore').style.color = ev.badge_color;
+          document.getElementById('modalAtsTier').textContent = ev.tier;
+          
+          const sList = document.getElementById('modalAtsStrengths');
+          const fList = document.getElementById('modalAtsFeedback');
+          if (sList) sList.innerHTML = (ev.strengths || []).map(s => `<li>${s}</li>`).join('');
+          if (fList) fList.innerHTML = (ev.feedback || []).map(f => `<li>${f}</li>`).join('');
+        }
+      })
+      .catch(() => {});
+    }, 600);
+  }
+
+  // ==========================================================================
+  // AI ENHANCERS & EVENT HANDLERS
+  // ==========================================================================
+  document.addEventListener('DOMContentLoaded', () => {
+    populateForm();
+    renderResumeSheet();
+
+    // Live update listeners on direct inputs
+    const liveInputs = ['resumeTitleInput', 'inpFullName', 'inpJobTitle', 'inpEmail', 'inpPhone', 'inpLocation', 'inpLinkedin', 'inpGithub', 'inpSummary', 'inpTechSkills', 'inpFrameworks', 'inpTools', 'inpSoftSkills'];
+    liveInputs.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', renderResumeSheet);
+    });
+
+    // Template Pill Buttons
+    document.querySelectorAll('.template-pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.template-pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTemplate = btn.getAttribute('data-template');
+        renderResumeSheet();
+        showToast(`Template switched to <strong>${btn.innerText.trim()}</strong>`);
+      });
+    });
+
+    // Color Theme Dots
+    document.querySelectorAll('.color-dot-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.color-dot-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeColor = btn.getAttribute('data-color');
+        renderResumeSheet();
+      });
+    });
+
+    // ATS Meter Modal
+    document.getElementById('atsMeterBtn').addEventListener('click', openAtsModal);
+
+    // AI Enhance Summary
+    document.getElementById('aiEnhanceSummaryBtn').addEventListener('click', () => {
+      const btn = document.getElementById('aiEnhanceSummaryBtn');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Polishing...';
+
+      fetch('/api/resumes/enhance-summary/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+        body: JSON.stringify({
+          target_role: document.getElementById('inpJobTitle').value || 'Full Stack Engineer',
+          summary: document.getElementById('inpSummary').value,
+          skills: document.getElementById('inpTechSkills').value
+        })
+      })
+      .then(r => r.json())
+      .then(data => {
+        btn.innerHTML = originalText;
+        if (data.success && data.enhanced_summary) {
+          document.getElementById('inpSummary').value = data.enhanced_summary;
+          renderResumeSheet();
+          showToast('✨ Summary optimized with high-impact ATS keywords!');
+        }
+      })
+      .catch(() => {
+        btn.innerHTML = originalText;
+      });
+    });
+
+    // AI Suggest Skills
+    document.getElementById('aiSuggestSkillsBtn').addEventListener('click', () => {
+      const btn = document.getElementById('aiSuggestSkillsBtn');
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Suggesting...';
+
+      fetch('/api/resumes/suggest-skills/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+        body: JSON.stringify({ target_role: document.getElementById('inpJobTitle').value || 'Software Engineer' })
+      })
+      .then(r => r.json())
+      .then(data => {
+        btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> AI Suggest Keywords for Role';
+        if (data.success && data.suggestions) {
+          const s = data.suggestions;
+          document.getElementById('inpTechSkills').value = (s.technical_skills || []).join(', ');
+          document.getElementById('inpFrameworks').value = (s.frameworks || []).join(', ');
+          document.getElementById('inpTools').value = (s.tools_databases || []).join(', ');
+          document.getElementById('inpSoftSkills').value = (s.soft_skills || []).join(', ');
+          renderResumeSheet();
+          showToast('✨ High-demand ATS keywords added for your target role!');
+        }
+      })
+      .catch(() => {
+        btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> AI Suggest Keywords for Role';
+      });
+    });
+
+    // Add Section Buttons
+    document.getElementById('addExperienceBtn').addEventListener('click', () => {
+      activeData.experiences = activeData.experiences || [];
+      activeData.experiences.push({
+        company: 'New Company',
+        position: 'Software Developer',
+        location: 'City, Country',
+        start_date: '2023',
+        end_date: 'Present',
+        bullet_points: ['Engineered core feature delivering 25% improvement in processing performance.']
+      });
+      renderExperienceInputs();
+      renderResumeSheet();
+    });
+
+    document.getElementById('addEducationBtn').addEventListener('click', () => {
+      activeData.educations = activeData.educations || [];
+      activeData.educations.push({
+        institution: 'University / Institute',
+        degree: 'Bachelor of Technology in Computer Science',
+        start_date: '2019',
+        end_date: '2023',
+        gpa: '8.5 / 10'
+      });
+      renderEducationInputs();
+      renderResumeSheet();
+    });
+
+    document.getElementById('addProjectBtn').addEventListener('click', () => {
+      activeData.projects = activeData.projects || [];
+      activeData.projects.push({
+        name: 'New Engineering Project',
+        tech_stack: 'Python, React, PostgreSQL',
+        description: 'Scalable cloud application architected with high availability and automated testing.',
+        live_url: '',
+        repo_url: ''
+      });
+      renderProjectInputs();
+      renderResumeSheet();
+    });
+
+    document.getElementById('addCertBtn').addEventListener('click', () => {
+      activeData.certifications = activeData.certifications || [];
+      activeData.certifications.push({
+        name: 'Cloud / Architecture Certification',
+        issuer: 'Amazon Web Services / Google Cloud',
+        issue_date: '2023'
+      });
+      renderCertInputs();
+      renderResumeSheet();
+    });
+
+    // Save Resume to Database
+    document.getElementById('saveResumeBtn').addEventListener('click', () => {
+      readFormData();
+      const btn = document.getElementById('saveResumeBtn');
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+
+      fetch('/api/resumes/save/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+        body: JSON.stringify({ ...activeData, id: resumeId })
+      })
+      .then(r => r.json())
+      .then(data => {
+        btn.innerHTML = '<i class="fa-regular fa-floppy-disk"></i> Save';
+        if (data.success) {
+          showToast('✅ Resume saved successfully to your DeviX profile!');
+          if (!resumeId && data.resume_id) {
+            window.history.replaceState({}, '', `/resume-builder/${data.resume_id}/`);
+          }
+        }
+      })
+      .catch(() => {
+        btn.innerHTML = '<i class="fa-regular fa-floppy-disk"></i> Save';
+      });
+    });
+
+    // Print / Export Pure PDF (No browser header/footer date or page numbers)
+    document.getElementById('printPdfBtn').addEventListener('click', () => {
+      const originalTitle = document.title;
+      const candidate = (document.getElementById('inpFullName')?.value || 'Resume').trim().replace(/\s+/g, '_');
+      document.title = `${candidate}_Resume`;
+      window.addEventListener('afterprint', () => {
+        document.title = originalTitle;
+      }, { once: true });
+      window.print();
+    });
+
+    // Load Sample Tech Resume
+    document.getElementById('loadTechSampleBtn').addEventListener('click', () => {
+      activeData.job_title = 'Senior Python & Backend Engineer';
+      activeData.target_role = 'Senior Python & Backend Engineer';
+      activeData.summary = 'Senior Backend Engineer with 5+ years of experience architecting high-throughput distributed systems, microservices, and event-driven architectures. Expert in Python 3.12, Django, FastAPI, PostgreSQL, and Redis caching. Proven history of decreasing latency by 45% and leading high-velocity sprint deliveries.';
+      activeData.skills = {
+        technical_skills: ['Python 3.12', 'Django', 'FastAPI', 'Celery', 'PostgreSQL', 'Redis', 'Kafka'],
+        frameworks: ['Django REST Framework', 'SQLAlchemy', 'PyTest', 'AsyncIO', 'Alembic'],
+        tools_databases: ['PostgreSQL', 'Docker', 'Kubernetes', 'AWS (EC2, RDS, S3)', 'Linux', 'Git/GitHub'],
+        soft_skills: ['System Design', 'Concurrency Optimization', 'Microservices Architecture', 'Sprint Leadership']
+      };
+      populateForm();
+      renderResumeSheet();
+      showToast('🚀 Loaded Senior Python/Backend sample data!');
+    });
+
+    // Load Sample Frontend Resume
+    document.getElementById('loadFrontendSampleBtn').addEventListener('click', () => {
+      activeData.job_title = 'Full Stack React & Node.js Developer';
+      activeData.target_role = 'Full Stack React & Node.js Developer';
+      activeData.summary = 'Creative and metric-driven Full Stack Engineer with 4+ years of expertise crafting responsive, accessible user interfaces and high-performance REST/GraphQL APIs. Proficient in React 18, TypeScript, Next.js, Node.js, and Tailwind CSS. Passionate about Web Vitals optimization and seamless UX.';
+      activeData.skills = {
+        technical_skills: ['JavaScript (ES6+)', 'TypeScript', 'React.js', 'Next.js', 'Node.js', 'HTML5 & CSS3'],
+        frameworks: ['Redux Toolkit', 'Tailwind CSS', 'Express.js', 'Jest & RTL', 'React Query'],
+        tools_databases: ['PostgreSQL', 'MongoDB', 'Vite', 'Git', 'Webpack', 'Figma to Code'],
+        soft_skills: ['Component Design Patterns', 'Core Web Vitals Optimization', 'Cross-Browser Compatibility']
+      };
+      populateForm();
+      renderResumeSheet();
+      showToast('🎨 Loaded Full Stack React & Node.js sample data!');
+    });
+  });
+
+  // AI Single Experience Bullet Enhancer
+  function aiEnhanceExpBullets(idx) {
+    if (!activeData.experiences || !activeData.experiences[idx]) return;
+    const exp = activeData.experiences[idx];
+    const rawBullets = Array.isArray(exp.bullet_points) ? exp.bullet_points.join('\n') : (exp.bullet_points || '');
+    const firstBullet = rawBullets.split('\n')[0] || 'developed backend features';
+
+    fetch('/api/resumes/enhance-bullet/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+      body: JSON.stringify({ job_title: exp.position || 'Software Developer', raw_bullet: firstBullet })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success && data.enhanced_bullet) {
+        if (!Array.isArray(exp.bullet_points)) exp.bullet_points = [];
+        exp.bullet_points.unshift(data.enhanced_bullet);
+        renderExperienceInputs();
+        renderResumeSheet();
+        showToast('✨ Added high-impact power metric bullet point!');
+      }
+    });
+  }
+</script>
+{% endblock %}

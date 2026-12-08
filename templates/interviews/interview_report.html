@@ -1,0 +1,366 @@
+{% extends 'base.html' %}
+{% block title %}Interview Report #{{ session.id }} - {{ session.configuration.job_role.name }} - {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+  <div class="container" style="max-width: 1000px;">
+
+    <!-- Top Action / Print Bar -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <a href="{% url 'interview_history' %}" class="btn btn-outline btn-sm" style="margin-bottom: 0.5rem;">
+          <i class="fa-solid fa-arrow-left"></i> Back to History
+        </a>
+        <h1 style="font-size: 2rem; font-weight: 700; margin-top: 0.25rem;">
+          Performance Evaluation Report
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          Interview #{{ session.id }} &middot; {{ session.created_at|date:"F d, Y - H:i" }} UTC
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="{% url 'interview_download_pdf' session.id %}" class="btn btn-cyan">
+          <i class="fa-solid fa-file-pdf"></i> Download Official PDF
+        </a>
+        {% if is_selected %}
+          <a href="{% url 'interview_setup' %}" class="btn btn-outline" style="color: #6ee7b7; border-color: #10b981;">
+            <i class="fa-solid fa-plus"></i> Next Interview
+          </a>
+        {% else %}
+          <a href="{% url 'interview_setup' %}?role={{ session.configuration.job_role.id }}" class="btn btn-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);">
+            <i class="fa-solid fa-rotate-right"></i> Keep Practicing & Retake
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Official 85%+ Selection Benchmark Alert Banner -->
+    {% if is_selected %}
+      <div style="padding: 1.5rem 2rem; border-radius: var(--radius-md); margin-bottom: 2rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(6, 78, 59, 0.4)); border: 2px solid #10b981; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem; box-shadow: 0 0 30px rgba(16, 185, 129, 0.25);">
+        <div style="display: flex; align-items: center; gap: 1.25rem;">
+          <div style="width: 56px; height: 56px; border-radius: 50%; background: #10b981; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; flex-shrink: 0; box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <div>
+            <span style="font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: #6ee7b7;">
+              Hiring Benchmark Met
+            </span>
+            <h2 style="font-size: 1.5rem; font-weight: 800; color: #ffffff; margin: 0.15rem 0;">
+              STATUS: SELECTED (Score: {{ report.overall_score|floatformat:1 }}% &ge; 85%)
+            </h2>
+            <p style="color: #cbd5e1; font-size: 0.9rem; margin-bottom: 0;">
+              Congratulations! Your interview performance has exceeded the strict 85.0% qualification standard for <strong>{{ session.configuration.job_role.name }}</strong>.
+            </p>
+          </div>
+        </div>
+        <div>
+          <a href="{% url 'interview_setup' %}" class="btn btn-outline" style="color: #6ee7b7; border-color: #10b981; font-weight: 700;">
+            Practice Advanced Role <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    {% else %}
+      <div style="padding: 1.5rem 2rem; border-radius: var(--radius-md); margin-bottom: 2rem; background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(127, 29, 29, 0.4)); border: 2px solid #ef4444; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem; box-shadow: 0 0 30px rgba(239, 68, 68, 0.25);">
+        <div style="display: flex; align-items: center; gap: 1.25rem;">
+          <div style="width: 56px; height: 56px; border-radius: 50%; background: #ef4444; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; flex-shrink: 0; box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);">
+            <i class="fa-solid fa-xmark"></i>
+          </div>
+          <div>
+            <span style="font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: #fca5a5;">
+              Qualification Benchmark: 85.0%+ Required
+            </span>
+            <h2 style="font-size: 1.5rem; font-weight: 800; color: #ffffff; margin: 0.15rem 0;">
+              STATUS: REJECTED (Score: {{ report.overall_score|floatformat:1 }}% &lt; 85%)
+            </h2>
+            <p style="color: #cbd5e1; font-size: 0.9rem; margin-bottom: 0;">
+              Your performance score is below the 85.0% selection threshold. Review your weak section questions below, reinforce missing concepts, and keep practicing!
+            </p>
+          </div>
+        </div>
+        <div>
+          <a href="{% url 'interview_setup' %}?role={{ session.configuration.job_role.id }}" class="btn btn-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; font-weight: 700; box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);">
+            <i class="fa-solid fa-rotate-right"></i> Keep Practicing & Retake
+          </a>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Executive Score Card -->
+    <div class="card" style="padding: 2.5rem; margin-bottom: 2rem; background: linear-gradient(145deg, #131b35, #0c1022); border-color: {% if is_selected %}rgba(16, 185, 129, 0.5){% else %}rgba(239, 68, 68, 0.5){% endif %};">
+      <div class="grid-3" style="align-items: center; text-align: center;">
+
+        <!-- Overall Score Ring -->
+        <div>
+          <div style="width: 130px; height: 130px; border-radius: 50%; border: 6px solid {% if is_selected %}var(--success){% else %}#ef4444{% endif %}; margin: 0 auto 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 0 25px {% if is_selected %}rgba(16, 185, 129, 0.35){% else %}rgba(239, 68, 68, 0.35){% endif %};">
+            <span style="font-size: 2.25rem; font-weight: 800; line-height: 1; color: {% if is_selected %}#6ee7b7{% else %}#fca5a5{% endif %};">{{ report.overall_score|floatformat:1 }}</span>
+            <span style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">out of 100</span>
+          </div>
+          <span class="role-badge" style="font-size: 0.85rem; font-weight: 700; background: {% if is_selected %}rgba(16, 185, 129, 0.2){% else %}rgba(239, 68, 68, 0.2){% endif %}; border-color: {% if is_selected %}#10b981{% else %}#ef4444{% endif %}; color: {% if is_selected %}#6ee7b7{% else %}#fca5a5{% endif %};">
+            {{ report.performance_band }}
+          </span>
+        </div>
+
+        <!-- Simulated Outcome -->
+        <div style="border-left: 1px solid var(--border); border-right: 1px solid var(--border); padding: 0 1.5rem;">
+          <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 0.5rem;">
+            Selection Decision (85% Target)
+          </span>
+          <h2 style="font-size: 2rem; font-weight: 900; color: {% if is_selected %}var(--success){% else %}#ef4444{% endif %}; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 1px;">
+            {% if is_selected %}
+              <i class="fa-solid fa-check"></i> Selected
+            {% else %}
+              <i class="fa-solid fa-xmark"></i> Rejected
+            {% endif %}
+          </h2>
+          <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.4;">
+            Next Step: <strong style="color: var(--text-main);">{{ report.next_interview_level }}</strong>
+          </p>
+        </div>
+
+        <!-- Criterion Averages -->
+        <div style="text-align: left; padding-left: 1rem;">
+          <div style="margin-bottom: 0.85rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.25rem;">
+              <span>Technical Accuracy</span>
+              <strong>{{ report.technical_accuracy|floatformat:1 }}%</strong>
+            </div>
+            <div style="width: 100%; height: 6px; background: var(--border); border-radius: 4px; overflow: hidden;">
+              <div style="width: {{ report.technical_accuracy }}%; height: 100%; background: var(--secondary);"></div>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 0.85rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.25rem;">
+              <span>Communication Clarity</span>
+              <strong>{{ report.communication_structure|floatformat:1 }}%</strong>
+            </div>
+            <div style="width: 100%; height: 6px; background: var(--border); border-radius: 4px; overflow: hidden;">
+              <div style="width: {{ report.communication_structure }}%; height: 100%; background: var(--primary);"></div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.25rem;">
+              <span>Problem Solving Depth</span>
+              <strong>{{ report.problem_solving|floatformat:1 }}%</strong>
+            </div>
+            <div style="width: 100%; height: 6px; background: var(--border); border-radius: 4px; overflow: hidden;">
+              <div style="width: {{ report.problem_solving }}%; height: 100%; background: var(--gold);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Legal Disclaimer -->
+      <div style="margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.25rem; font-size: 0.82rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.6rem;">
+        <i class="fa-solid fa-circle-info" style="color: var(--secondary);"></i>
+        <span>Disclaimer: Simulated outcomes are educational practice benchmarks and do not represent an official hiring or employment decision.</span>
+      </div>
+    </div>
+
+    <!-- Section-wise Performance -->
+    <div class="card" style="padding: 2rem; margin-bottom: 2rem;">
+      <h3 style="font-size: 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+        <i class="fa-solid fa-layer-group" style="color: var(--secondary);"></i> Section-by-Section Performance
+      </h3>
+      <div class="grid-3">
+        {% for sec in sections %}
+          <div style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem;">
+            <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">
+              Section {{ sec.order }}
+            </span>
+            <h4 style="font-size: 1rem; margin: 0.25rem 0 0.5rem;">{{ sec.name }}</h4>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem;">
+              <span style="font-size: 0.82rem; color: var(--text-muted);">{{ sec.question_count }} Questions</span>
+              <strong style="font-size: 1.15rem; color: {% if sec.score >= 70 %}var(--success){% elif sec.score >= 50 %}var(--secondary){% else %}var(--gold){% endif %};">
+                {{ sec.score|floatformat:1 }}%
+              </strong>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- AI Personalized Summary & Actionable Recommendations -->
+    <div class="card" style="padding: 2rem; margin-bottom: 2rem; border-left: 4px solid var(--primary);">
+      <h3 style="font-size: 1.25rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+        <i class="fa-solid fa-robot" style="color: var(--primary);"></i> DeviX AI Personalized Assessment
+      </h3>
+      <p style="font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 1.5rem;">
+        {{ report.ai_summary }}
+      </p>
+
+      <div class="grid-2">
+        <div style="background: var(--bg-secondary); border-radius: var(--radius-md); padding: 1.25rem; border: 1px solid var(--border);">
+          <h4 style="font-size: 0.95rem; color: var(--success); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
+            <i class="fa-solid fa-circle-check"></i> Demonstrated Strong Skills
+          </h4>
+          <ul style="list-style: none; font-size: 0.88rem; color: var(--text-secondary);">
+            {% for skill in report.strongest_skills %}
+              <li style="margin-bottom: 0.35rem;">&bull; {{ skill }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div style="background: var(--bg-secondary); border-radius: var(--radius-md); padding: 1.25rem; border: 1px solid var(--border);">
+          <h4 style="font-size: 0.95rem; color: var(--gold); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
+            <i class="fa-solid fa-lightbulb"></i> Recommended Growth Focus
+          </h4>
+          <ul style="list-style: none; font-size: 0.88rem; color: var(--text-secondary);">
+            {% for topic in report.recommended_revision %}
+              <li style="margin-bottom: 0.35rem;">&bull; {{ topic }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section-by-Section Question and Answer Deep Analysis Breakdown -->
+    <div style="margin-bottom: 2.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+          <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.6rem;">
+            <i class="fa-solid fa-layer-group" style="color: var(--secondary);"></i> Section-by-Section Question & Answer Analysis
+          </h2>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0;">
+            All questions and candidate transcripts grouped by interview section with 85%+ benchmark scoring.
+          </p>
+        </div>
+        <span class="role-badge" style="font-size: 0.8rem; padding: 0.35rem 0.85rem;">
+          {{ sections.count }} Evaluation Sections
+        </span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 2rem;">
+        {% for sdata in sections_data %}
+          <div class="card" style="padding: 2rem; border-left: 5px solid {% if sdata.passed %}var(--success){% else %}#ef4444{% endif %}; background: linear-gradient(135deg, rgba(19, 27, 53, 0.95), rgba(15, 23, 42, 0.85));">
+            
+            <!-- Section Header -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1.25rem;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.25rem;">
+                  <span style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 800; letter-spacing: 1px;">
+                    Section {{ sdata.section.order }}
+                  </span>
+                  <span class="role-badge" style="font-size: 0.72rem; padding: 0.15rem 0.5rem;">{{ sdata.section.get_section_type_display }}</span>
+                </div>
+                <h3 style="font-size: 1.35rem; font-weight: 700; margin: 0; color: var(--text-main);">
+                  {{ sdata.section.name }}
+                </h3>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 1.5rem;">
+                <div style="text-align: right;">
+                  <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Section Accuracy</span>
+                  <strong style="font-size: 1.5rem; font-weight: 800; color: {% if sdata.passed %}var(--success){% else %}#ef4444{% endif %};">
+                    {{ sdata.score|floatformat:1 }}%
+                  </strong>
+                </div>
+                {% if sdata.passed %}
+                  <span class="role-badge" style="background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #6ee7b7; font-size: 0.82rem; padding: 0.4rem 0.85rem; font-weight: 700;">
+                    <i class="fa-solid fa-check"></i> 85%+ Qualified
+                  </span>
+                {% else %}
+                  <span class="role-badge" style="background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; font-size: 0.82rem; padding: 0.4rem 0.85rem; font-weight: 700;">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Below 85% Target
+                  </span>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Questions in this Section -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+              {% for ev in sdata.evaluations %}
+                {% with iq=ev.candidate_answer.interview_question %}
+                  <div style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.5rem;">
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+                      <span class="role-badge" style="font-size: 0.75rem; padding: 0.25rem 0.65rem;">
+                        Q{{ iq.order }} &middot; {{ iq.question_type|title }} Mode
+                      </span>
+                      <div style="display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">
+                          Tech: <strong>{{ ev.technical_score|floatformat:0 }}%</strong> &bull;
+                          Comm: <strong>{{ ev.communication_score|floatformat:0 }}%</strong> &bull;
+                          Logic: <strong>{{ ev.problem_solving_score|floatformat:0 }}%</strong>
+                        </span>
+                        <span style="font-size: 1.1rem; font-weight: 800; color: {% if ev.score >= 85 %}var(--success){% elif ev.score >= 70 %}var(--secondary){% else %}#ef4444{% endif %};">
+                          Score: {{ ev.score|floatformat:1 }}/100
+                        </span>
+                      </div>
+                    </div>
+
+                    <h4 style="font-size: 1.05rem; margin-bottom: 0.85rem; color: #ffffff; line-height: 1.45;">
+                      {{ iq.question_text }}
+                    </h4>
+
+                    <!-- Candidate Spoken / Typed Transcript -->
+                    <div style="background: var(--bg-card); border-radius: var(--radius-sm); padding: 0.85rem 1.15rem; margin-bottom: 0.85rem; font-size: 0.9rem; color: #cbd5e1; border-left: 3px solid var(--secondary);">
+                      <strong style="color: var(--secondary); display: block; margin-bottom: 0.25rem;">
+                        <i class="fa-solid fa-microphone"></i> Candidate Verbal Answer Transcript:
+                      </strong>
+                      {{ ev.candidate_answer.answer_text|linebreaksbr }}
+                    </div>
+
+                    <!-- AI Evaluation Feedback -->
+                    <div style="margin-bottom: 0.85rem; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5;">
+                      <strong style="color: #fff;"><i class="fa-solid fa-robot" style="color: var(--primary);"></i> DeviX Analysis & Feedback:</strong> {{ ev.feedback }}
+                    </div>
+
+                    <!-- Missing concepts for 85%+ score -->
+                    {% if ev.missing_concepts %}
+                      <div style="font-size: 0.82rem; color: #fde047; margin-bottom: 0.75rem; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.25); padding: 0.5rem 0.85rem; border-radius: var(--radius-sm);">
+                        <i class="fa-solid fa-triangle-exclamation"></i> <strong>Missing Concepts for 85%+ score:</strong> {{ ev.missing_concepts|join:", " }}
+                      </div>
+                    {% endif %}
+
+                    <!-- Exemplary Model Answer -->
+                    <div style="background: rgba(6, 182, 212, 0.08); border-left: 3px solid var(--secondary); padding: 0.85rem 1.15rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 0.88rem; color: #e2e8f0; line-height: 1.5;">
+                      <strong style="color: var(--secondary); display: block; margin-bottom: 0.25rem;">
+                        <i class="fa-solid fa-graduation-cap"></i> Exemplary Model Answer:
+                      </strong>
+                      {{ ev.model_answer }}
+                    </div>
+
+                  </div>
+                {% endwith %}
+              {% empty %}
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0;">No questions completed in this section.</p>
+              {% endfor %}
+            </div>
+
+          </div>
+        {% empty %}
+          <div class="card" style="padding: 2rem; text-align: center;">
+            <p style="color: var(--text-muted);">No section evaluations found for this session.</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Final Call to Action -->
+    <div class="card" style="padding: 2.25rem; text-align: center; background: linear-gradient(135deg, #131b35, #0c1022); border-color: rgba(139, 92, 246, 0.3);">
+      <h3 style="font-size: 1.35rem; margin-bottom: 0.5rem;">
+        {% if is_selected %}Ready to conquer your next dream role?{% else %}Ready to reach the 85%+ qualification mark?{% endif %}
+      </h3>
+      <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1.5rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+        {% if is_selected %}
+          Keep your momentum sharp! Practice additional advanced roles or explore specialized courses.
+        {% else %}
+          Review the exemplary model answers above, address the missing technical concepts, and retake the mock session until you achieve 85%+.
+        {% endif %}
+      </p>
+      <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+        <a href="{% url 'interview_setup' %}?role={{ session.configuration.job_role.id }}" class="btn btn-primary btn-lg" style="box-shadow: 0 0 20px var(--primary-glow);">
+          <i class="fa-solid fa-rotate-right"></i> {% if is_selected %}Practice Again{% else %}Keep Practicing & Retake Now{% endif %}
+        </a>
+        <a href="{% url 'course_list' %}" class="btn btn-outline btn-lg">
+          <i class="fa-solid fa-book-open"></i> Explore Skill Courses
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

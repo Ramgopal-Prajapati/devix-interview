@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}Interview History - {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+  <div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem;">Interview History</h1>
+        <p style="color: var(--text-muted); font-size: 0.92rem;">Review your completed practice sessions, scores, and candidate transcripts.</p>
+      </div>
+
+      <a href="{% url 'interview_setup' %}" class="btn btn-primary">
+        <i class="fa-solid fa-plus"></i> New AI Interview
+      </a>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="card" style="padding: 1.25rem; margin-bottom: 1.5rem;">
+      <form method="get" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+        <label class="form-label" style="margin-bottom: 0;">Filter by Role:</label>
+        <select name="role" class="form-control" style="width: auto; min-width: 220px;" onchange="this.form.submit()">
+          <option value="">All Roles</option>
+          {% for r in all_roles %}
+            <option value="{{ r.id }}" {% if selected_role == r.id %}selected{% endif %}>{{ r.name }}</option>
+          {% endfor %}
+        </select>
+        {% if selected_role %}
+          <a href="{% url 'interview_history' %}" class="btn btn-outline btn-sm">Clear Filter</a>
+        {% endif %}
+      </form>
+    </div>
+
+    <!-- Sessions Table Card -->
+    <div class="card" style="padding: 0; overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.92rem; text-align: left;">
+        <thead>
+          <tr style="background: var(--bg-secondary); border-bottom: 1px solid var(--border);">
+            <th style="padding: 1rem 1.25rem; color: var(--text-muted);">Session</th>
+            <th style="padding: 1rem 1.25rem; color: var(--text-muted);">Target Job Role</th>
+            <th style="padding: 1rem 1.25rem; color: var(--text-muted);">Category</th>
+            <th style="padding: 1rem 1.25rem; color: var(--text-muted);">Date (UTC)</th>
+            <th style="padding: 1rem 1.25rem; color: var(--text-muted);">Score</th>
+            <th style="padding: 1rem 1.25rem; color: var(--text-muted);">Outcome</th>
+            <th style="padding: 1rem 1.25rem; color: var(--text-muted); text-align: right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sessions %}
+            <tr style="border-bottom: 1px solid var(--border); transition: background 0.2s ease;">
+              <td style="padding: 1rem 1.25rem; font-weight: 600;">#{{ s.id }}</td>
+              <td style="padding: 1rem 1.25rem;">
+                <strong>{{ s.configuration.job_role.name }}</strong>
+                <span style="display: block; font-size: 0.78rem; color: var(--text-muted);">{{ s.configuration.difficulty|title }} Track</span>
+              </td>
+              <td style="padding: 1rem 1.25rem; text-transform: capitalize;">{{ s.configuration.category }}</td>
+              <td style="padding: 1rem 1.25rem; color: var(--text-secondary);">{{ s.created_at|date:"M d, Y" }}</td>
+              <td style="padding: 1rem 1.25rem;">
+                {% if s.status == 'completed' %}
+                  <strong style="color: {% if s.total_score >= 70 %}var(--success){% elif s.total_score >= 50 %}var(--secondary){% else %}var(--gold){% endif %};">
+                    {{ s.total_score|floatformat:1 }}%
+                  </strong>
+                {% else %}
+                  <span class="role-badge" style="font-size: 0.75rem;">{{ s.get_status_display }}</span>
+                {% endif %}
+              </td>
+              <td style="padding: 1rem 1.25rem;">
+                {% if s.simulated_outcome %}
+                  <span style="font-size: 0.82rem; font-weight: 600; color: {% if s.simulated_outcome == 'Practice Ready' %}var(--success){% elif s.simulated_outcome == 'Almost Ready' %}var(--secondary){% else %}var(--gold){% endif %};">
+                    {{ s.simulated_outcome }}
+                  </span>
+                {% else %}
+                  <span style="color: var(--text-muted); font-size: 0.82rem;">In Progress</span>
+                {% endif %}
+              </td>
+              <td style="padding: 1rem 1.25rem; text-align: right; white-space: nowrap;">
+                {% if s.status == 'completed' %}
+                  <a href="{% url 'interview_report' s.id %}" class="btn btn-outline btn-sm">
+                    <i class="fa-solid fa-file-lines"></i> Report
+                  </a>
+                  <a href="{% url 'interview_download_pdf' s.id %}" class="btn btn-outline btn-sm" title="Download PDF">
+                    <i class="fa-solid fa-download"></i>
+                  </a>
+                {% else %}
+                  <a href="{% url 'interview_room' s.id %}" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-play"></i> Resume
+                  </a>
+                {% endif %}
+                <form method="post" action="{% url 'interview_delete' s.id %}" style="display: inline-block;" onsubmit="return confirm('Are you sure you want to delete this session record?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline btn-sm" style="color: var(--danger); border-color: rgba(239, 68, 68, 0.3);" title="Delete Record">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" style="padding: 3rem 1.5rem; text-align: center; color: var(--text-muted);">
+                <i class="fa-solid fa-clipboard-question" style="font-size: 2.5rem; margin-bottom: 1rem; display: block; color: var(--border-light);"></i>
+                No interview sessions recorded yet. <a href="{% url 'interview_setup' %}" style="color: var(--secondary);">Launch your first AI mock interview now!</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if sessions.has_other_pages %}
+      <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 2rem;">
+        {% if sessions.has_previous %}
+          <a href="?page={{ sessions.previous_page_number }}{% if selected_role %}&role={{ selected_role }}{% endif %}" class="btn btn-outline btn-sm">&laquo; Previous</a>
+        {% endif %}
+        <span style="padding: 0.4rem 0.85rem; font-size: 0.85rem; color: var(--text-muted);">
+          Page {{ sessions.number }} of {{ sessions.paginator.num_pages }}
+        </span>
+        {% if sessions.has_next %}
+          <a href="?page={{ sessions.next_page_number }}{% if selected_role %}&role={{ selected_role }}{% endif %}" class="btn btn-outline btn-sm">Next &raquo;</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

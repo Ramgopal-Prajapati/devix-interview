@@ -1,0 +1,345 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Live Interview - {{ config.job_role.name }} - DeviX Virtual Room{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/interview_room.css' %}?v={% now 'U' %}">
+{% endblock %}
+
+{% block content %}
+<div class="interview-viewport">
+
+  <!-- Meeting Top Bar (Zoom/Meet Style) -->
+  <header class="meeting-topbar">
+    <div class="meeting-brand">
+      <div class="meeting-brand-badge">
+        <i class="fa-solid fa-brain"></i>
+      </div>
+      <div>
+        <strong style="font-size: 0.95rem; letter-spacing: -0.3px; display: block;">DeviX Live Interview Room</strong>
+        <span class="meeting-subtitle" style="display: block; font-size: 0.75rem; color: #94a3b8;">
+          Session #{{ session.id }} &middot; {{ config.job_role.name }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Center Status & Section Pill -->
+    <div class="meeting-center-badges" style="display: flex; align-items: center; gap: 0.75rem;">
+      <div class="meeting-rec-pill">
+        <div class="rec-dot"></div>
+        <span>LIVE AI INTERVIEW</span>
+      </div>
+      <span id="meetingSectionPill" class="role-badge" style="font-size: 0.75rem; background: rgba(139, 92, 246, 0.15); border-color: rgba(139, 92, 246, 0.4); color: #c4b5fd;">
+        HR and Introduction
+      </span>
+      <!-- Active Locked Voice Persona Pill (Read-Only during running interview) -->
+      <span id="activePersonaBadge" class="role-badge" style="cursor: default; font-size: 0.75rem; background: rgba(6, 182, 212, 0.15); border-color: rgba(6, 182, 212, 0.4); color: #a5f3fc;" title="Interviewer voice is locked for this active session">
+        <i class="fa-solid fa-lock" style="font-size: 0.68rem;"></i> <span id="activePersonaName">Ananya (Soft Girl)</span>
+      </span>
+    </div>
+
+    <!-- Right Meeting Stats & End Call -->
+    <div class="meeting-right-controls" style="display: flex; align-items: center; gap: 0.85rem;">
+      <span id="meetingQuestionCounter" style="font-size: 0.85rem; font-weight: 700; color: #06b6d4;">
+        Q1 of {{ total_questions }}
+      </span>
+      <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.95rem; font-weight: 700; color: #fbbf24;">
+        <i class="fa-regular fa-clock"></i> <span id="meetingTimer">00:00</span>
+      </div>
+      <button id="topEndCallBtn" class="dock-btn-sm" style="background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5;" title="End Call">
+        <i class="fa-solid fa-phone-slash"></i> <span class="hide-on-mobile">End</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Video Stage (Split Screen: DeviX Left, Candidate Right) -->
+  <main class="video-stage">
+
+    <!-- Left Tile: DeviX AI Interviewer (Realistic AI Female Video Model) -->
+    <div id="interviewerTile" class="video-tile active-speaker ai-interviewer-video-tile">
+      
+      <!-- AI Interviewer Live Video Surface -->
+      <div class="ai-video-feed-wrapper">
+        <img id="devixAiAvatarImg"
+             src="{% static 'images/devix_female_interviewer.jpg' %}" 
+             alt="DeviX AI Interviewer" 
+             class="ai-video-feed-img" />
+
+        <!-- Cinematic Gradient Overlay -->
+        <div class="ai-video-overlay-gradient"></div>
+
+        <!-- Hidden canvas & speech orb to preserve full visualizer JS compatibility -->
+        <div id="interviewerOrb" class="ai-speech-indicator-overlay speaking" style="position: absolute; inset: 0; pointer-events: none;">
+          <canvas id="voiceVisualizerCanvas" class="visualizer-canvas" width="160" height="160" style="display: none;"></canvas>
+          <div class="speaking-waves" style="display: none;"></div>
+        </div>
+      </div>
+
+      <!-- Live Stream AI Model Status Badge (Top-Left) -->
+      <div class="ai-feed-live-badge">
+        <span class="ai-live-pulse-dot"></span>
+        <span class="ai-live-text">AI MODEL &middot; DEVICX LIVE</span>
+      </div>
+
+      <!-- Live Audio Waveform Equalizer (Top-Right) -->
+      <div id="aiVoiceEqualizer" class="ai-voice-equalizer speaking" title="DeviX Audio Activity">
+        <span class="eq-bar bar-1"></span>
+        <span class="eq-bar bar-2"></span>
+        <span class="eq-bar bar-3"></span>
+        <span class="eq-bar bar-4"></span>
+      </div>
+
+      <!-- DeviX Participant Tag (Bottom-Left) -->
+      <div class="participant-tag devix-participant-tag">
+        <div class="ai-mini-chip">
+          <i class="fa-solid fa-wand-magic-sparkles" style="color: #06b6d4; font-size: 0.72rem;"></i>
+        </div>
+        <div style="display: flex; flex-direction: column;">
+          <div style="display: flex; align-items: center; gap: 0.4rem;">
+            <strong id="devixInterviewerHeading" style="font-size: 0.88rem; color: #fff; letter-spacing: -0.2px;">DeviX</strong>
+            <span class="role-badge" style="font-size: 0.65rem; padding: 0.08rem 0.4rem; background: rgba(139, 92, 246, 0.25); border-color: rgba(139, 92, 246, 0.5); color: #c4b5fd;">AI Interviewer</span>
+          </div>
+          <span id="devixStatusText" style="font-size: 0.73rem; color: #cbd5e1; margin-top: 1px;">
+            <i class="fa-solid fa-volume-high" style="color: #a78bfa;"></i> Speaking...
+          </span>
+        </div>
+        <!-- Hidden subheading element for JS persona updates -->
+        <span id="devixPersonaSubheading" style="display: none;">Voice: Ananya &middot; Indian Girl (Soft)</span>
+      </div>
+
+    </div>
+
+    <!-- Right Tile: Candidate (You) -->
+    <div id="candidateTile" class="video-tile">
+      <!-- Live Webcam Feed -->
+      <video id="candidateVideo" class="candidate-video-container" autoplay playsinline muted></video>
+
+      <!-- Avatar Fallback if Webcam is Off or Blocked -->
+      <div id="candidateAvatarFallback" class="candidate-avatar-fallback">
+        <div class="avatar-circle" style="overflow: hidden; width: 104px; height: 104px; border-radius: 50%; border: 3px solid rgba(6, 182, 212, 0.5); display: flex; align-items: center; justify-content: center; background: #1e293b; box-shadow: 0 0 20px rgba(6, 182, 212, 0.3);">
+          {% if candidate_profile_pic %}
+            <img src="{{ candidate_profile_pic }}" alt="{{ candidate_name }}" style="width: 100%; height: 100%; object-fit: cover;">
+          {% else %}
+            <i class="fa-solid fa-user" style="font-size: 2.8rem; color: #94a3b8;"></i>
+          {% endif %}
+        </div>
+        <p style="font-size: 0.85rem; color: #94a3b8; margin-top: 0.75rem;">Webcam off &middot; Audio stream active</p>
+      </div>
+
+      <!-- Candidate Participant Tag -->
+      <div class="participant-tag">
+        <i class="fa-solid fa-circle-user" style="color: #06b6d4;"></i>
+        <span>{{ candidate_name }} (You)</span>
+        <span id="candidateMicIndicator" class="voice-status-indicator" style="margin-left: 0.4rem;">
+          <i class="fa-solid fa-microphone" style="color: #10b981; font-size: 0.75rem;"></i>
+        </span>
+      </div>
+    </div>
+
+    <!-- Floating Closed Captions Bar -->
+    <div class="captions-bar">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem;">
+        <span id="captionsSpeaker" class="captions-speaker">DeviX (AI Interviewer)</span>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <button id="hearQuestionBtn" class="repeat-question-btn" style="background: rgba(6, 182, 212, 0.15); border-color: rgba(6, 182, 212, 0.4); color: #a5f3fc;" title="Listen to question audio again">
+            <i class="fa-solid fa-volume-high"></i> Listen Audio
+          </button>
+          <button id="repeatQuestionBtn" class="repeat-question-btn" title="Ask DeviX to repeat the question">
+            <i class="fa-solid fa-rotate-right"></i> Repeat Question
+          </button>
+        </div>
+      </div>
+
+      <div id="captionsText" class="captions-text">
+        Ready to start. Click "Join Interview & Enable Voice" below to begin.
+      </div>
+
+      <!-- Silence Detection Countdown Auto-Submit Indicator -->
+      <div id="silenceCountdown" class="silence-countdown-container">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem;">
+          <span style="font-size: 0.75rem; color: #6ee7b7; font-weight: 600;">
+            <i class="fa-solid fa-check"></i> Answer captured &middot; Submitting automatically...
+          </span>
+          <div style="display: flex; gap: 0.5rem;">
+            <button id="instantSubmitBtn" class="silence-mini-btn" title="Submit now without waiting">
+              Submit Now
+            </button>
+            <button id="keepSpeakingBtn" class="silence-mini-btn cancel-btn" title="Keep talking">
+              Add More
+            </button>
+          </div>
+        </div>
+        <div class="silence-progress-bar">
+          <div id="silenceFill" class="silence-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Drawer (Code Sandbox + Candidate Quick Notes) -->
+    <aside id="codeSandboxDrawer" class="code-sandbox-drawer">
+      <div class="sandbox-header">
+        <div style="display: flex; gap: 0.5rem;">
+          <button id="tabCodeBtn" class="drawer-tab-btn active">
+            <i class="fa-solid fa-code"></i> Code Sandbox
+          </button>
+          <button id="tabNotesBtn" class="drawer-tab-btn">
+            <i class="fa-regular fa-note-sticky"></i> My Notes
+          </button>
+        </div>
+        <button id="closeCodeDrawerBtn" class="dock-btn-close" title="Close Drawer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Code Tab Content -->
+      <div id="tabCodeContent" class="drawer-tab-pane active">
+        <span style="display: block; font-size: 0.75rem; color: #94a3b8; margin-bottom: 0.5rem;">
+          Write code or structured text solutions here. Click Submit below or speak aloud.
+        </span>
+        <textarea id="drawerCodeEditor" class="form-control" style="flex: 1; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.9rem; background: #070a14; color: #a5f3fc; border-color: rgba(6, 182, 212, 0.4); line-height: 1.5; resize: none; min-height: 180px;" placeholder="# Write your code, formula, or solution here..."></textarea>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.75rem;">
+          <button type="button" id="submitDrawerCodeBtn" class="btn btn-primary btn-sm" style="width: 100%; justify-content: center;">
+            <i class="fa-solid fa-paper-plane"></i> Submit Answer / Code
+          </button>
+        </div>
+      </div>
+
+      <!-- Notes Tab Content -->
+      <div id="tabNotesContent" class="drawer-tab-pane">
+        <span style="display: block; font-size: 0.75rem; color: #94a3b8; margin-bottom: 0.5rem;">
+          Type your answer or quick bullet notes here. You can also submit this directly if not using a mic.
+        </span>
+        <textarea id="drawerNotesEditor" class="form-control" style="flex: 1; font-family: sans-serif; font-size: 0.9rem; background: #0b1120; color: #e2e8f0; border-color: rgba(139, 92, 246, 0.4); line-height: 1.5; resize: none; min-height: 180px;" placeholder="Type your response or key bullet points here..."></textarea>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.75rem;">
+          <button type="button" id="submitDrawerNotesBtn" class="btn btn-primary btn-sm" style="width: 100%; justify-content: center;">
+            <i class="fa-solid fa-paper-plane"></i> Submit Typed Answer
+          </button>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Bottom Meeting Control Dock (Zoom/Meet Style) -->
+  <footer class="meeting-control-dock">
+    <!-- Left: Audio & Video Controls -->
+    <div class="dock-left">
+      <button id="dockMicBtn" class="dock-btn active-mic" title="Toggle Microphone">
+        <i class="fa-solid fa-microphone-lines"></i>
+      </button>
+      <button id="dockCamBtn" class="dock-btn" title="Toggle Camera">
+        <i class="fa-solid fa-video"></i>
+      </button>
+    </div>
+
+    <!-- Center: Hands-Free Status & Code Sandbox Toggle -->
+    <div class="dock-center">
+      <div class="handsfree-badge">
+        <i class="fa-solid fa-wand-magic-sparkles" style="color: #06b6d4;"></i>
+        <span>Hands-Free Auto-Listen Active (Speak freely &middot; Auto-submits on silence)</span>
+      </div>
+      <button id="dockCodeBtn" class="dock-btn" title="Open Code Sandbox & Notes">
+        <i class="fa-solid fa-code"></i>
+      </button>
+    </div>
+
+    <!-- Right: End Meeting -->
+    <div class="dock-right">
+      <button id="dockEndBtn" class="dock-btn end-call" title="End Interview Session">
+        <i class="fa-solid fa-phone-slash"></i>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Join Live Interview & Enable Voice Gesture Modal -->
+  <div id="joinRoomModal" class="voice-modal-overlay open" style="z-index: 99999;">
+    <div class="voice-modal-card" style="max-width: 540px; max-height: 92vh; overflow-y: auto; text-align: center; padding: 2rem 1.5rem;">
+      <div style="width: 72px; height: 72px; border-radius: 50%; background: rgba(6, 182, 212, 0.15); border: 2px solid #06b6d4; color: #06b6d4; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.25rem; box-shadow: 0 0 25px rgba(6, 182, 212, 0.35);">
+        <i class="fa-solid fa-headset"></i>
+      </div>
+      <h3 style="font-size: 1.45rem; margin-bottom: 0.35rem; color: #fff; font-weight: 700;">Welcome to Live AI Interview</h3>
+      <p style="color: #94a3b8; font-size: 0.88rem; margin-bottom: 1.25rem;">
+        Candidate: <strong style="color: #f8fafc;">{{ candidate_name }}</strong> &middot; Role: <strong style="color: #a5f3fc;">{{ config.job_role.name }}</strong>
+      </p>
+
+      <!-- Selected Tech Stack Badges -->
+      <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 1.25rem; text-align: left;">
+        <span style="display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 0.5rem; font-weight: 600;">
+          <i class="fa-solid fa-layer-group" style="color: #06b6d4;"></i> Targeted Tech Stack & Skills:
+        </span>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+          {% for skill in config.skills.all %}
+            <span class="role-badge" style="background: rgba(6, 182, 212, 0.15); border-color: rgba(6, 182, 212, 0.4); color: #a5f3fc; font-size: 0.75rem; padding: 0.2rem 0.6rem;">
+              <i class="fa-solid fa-check" style="font-size: 0.65rem;"></i> {{ skill.name }}
+            </span>
+          {% empty %}
+            <span class="role-badge" style="color: #94a3b8; font-size: 0.75rem;">{{ config.job_role.name }} Standard Stack</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- 4-Stage Interview Flow Overview -->
+      <div style="background: rgba(139, 92, 246, 0.05); border: 1px solid rgba(139, 92, 246, 0.2); border-radius: 12px; padding: 0.75rem 1rem; margin-bottom: 1.5rem; text-align: left;">
+        <span style="display: block; font-size: 0.75rem; color: #c4b5fd; font-weight: 600; margin-bottom: 0.4rem;">
+          <i class="fa-solid fa-list-check"></i> Standard 4-Stage Interview Pipeline:
+        </span>
+        <ol style="margin: 0; padding-left: 1.2rem; font-size: 0.78rem; color: #cbd5e1; line-height: 1.6;">
+          <li><strong>HR & Introduction:</strong> Professional background & career aspirations</li>
+          <li><strong>Technical Round:</strong> Scoped strictly to your chosen tech stack</li>
+          <li><strong>Project Architecture:</strong> System design, technical hurdles & solutions</li>
+          <li><strong>Behavioral & Situational:</strong> Collaboration, pressure handling & deadlines</li>
+        </ol>
+      </div>
+
+      <button id="joinRoomStartBtn" type="button" onclick="const m=document.getElementById('joinRoomModal'); if(m){ m.classList.remove('open'); m.style.display='none'; try{m.remove();}catch(e){} } if(window.devix && window.devix.unlockAudioAndBegin){ window.devix.unlockAudioAndBegin(); }" class="btn btn-primary btn-lg" style="width: 100%; font-size: 1.05rem; padding: 0.85rem 1.5rem; border-radius: 10px; font-weight: 700; background: linear-gradient(135deg, #06b6d4, #8b5cf6); border: none; box-shadow: 0 0 25px rgba(6, 182, 212, 0.4); cursor: pointer; color: #fff;">
+        <i class="fa-solid fa-headset" style="margin-right: 0.5rem;"></i> Join Interview & Enable Voice
+      </button>
+      <span style="display: block; font-size: 0.72rem; color: #64748b; margin-top: 0.6rem;">
+        Clicking unlocks browser studio neural audio and connects microphone
+      </span>
+    </div>
+  </div>
+
+  <!-- End Call Confirmation Modal (Never blocked by browser popup blockers) -->
+  <div id="endCallModal" class="voice-modal-overlay">
+    <div class="voice-modal-card" style="max-width: 440px; text-align: center; padding: 2.25rem 2rem;">
+      <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(239, 68, 68, 0.15); border: 2px solid #ef4444; color: #ef4444; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 1.25rem; box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);">
+        <i class="fa-solid fa-phone-slash"></i>
+      </div>
+      <h3 style="font-size: 1.35rem; margin-bottom: 0.5rem; color: #fff;">End This Interview?</h3>
+      <p style="color: #94a3b8; font-size: 0.92rem; margin-bottom: 1.75rem; line-height: 1.5;">
+        Are you ready to finish? DeviX will immediately compile your answers, calculate your scores, and generate your comprehensive performance report.
+      </p>
+      <div style="display: flex; gap: 0.85rem; justify-content: center; flex-wrap: wrap;">
+        <button id="cancelEndCallBtn" type="button" class="btn btn-outline btn-md" style="min-width: 130px;">
+          Keep Practicing
+        </button>
+        <button id="confirmEndCallBtn" type="button" class="btn btn-danger btn-md" style="min-width: 140px; background: #ef4444; border-color: #ef4444; color: #fff;">
+          <i class="fa-solid fa-check"></i> Yes, End Interview
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Box -->
+  <div id="roomToast" class="room-toast"></div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/voice_interviewer.js' %}?v={% now 'U' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    window.devix = new DeviXInterviewer({
+      sessionId: {{ session.id }},
+      candidateName: "{{ candidate_name|escapejs }}",
+      csrfToken: "{{ csrf_token }}",
+      preferredVoice: "{{ user.profile.preferred_voice|default:''|escapejs }}",
+      savedPitch: {{ user.profile.voice_pitch|default:1.22 }},
+      savedSpeed: {{ user.profile.voice_speed|default:0.92 }}
+    });
+  });
+</script>
+{% endblock %}

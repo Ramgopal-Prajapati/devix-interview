@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Course Catalog - {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+  <div class="container">
+    <div style="text-align: center; max-width: 700px; margin: 0 auto 3rem;">
+      <div class="hero-badge">
+        <i class="fa-solid fa-graduation-cap"></i> DeviX Learning Academy
+      </div>
+      <h1 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 0.75rem;">
+        Master High-Impact Career Skills
+      </h1>
+      <p style="color: var(--text-secondary); font-size: 1.05rem;">
+        Strengthen your conceptual knowledge and interview readiness with curated tutorials, practical exercises, and deep dives.
+      </p>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="card" style="padding: 1.5rem; margin-bottom: 2.5rem;">
+      <form method="get" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+        <div style="flex-grow: 1; min-width: 260px;">
+          <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search by topic, keyword, or instructor...">
+        </div>
+        <div>
+          <select name="category" class="form-control" onchange="this.form.submit()">
+            <option value="">All Categories</option>
+            <option value="technical" {% if selected_category == 'technical' %}selected{% endif %}>Technical Skills</option>
+            <option value="non_technical" {% if selected_category == 'non_technical' %}selected{% endif %}>Business & Operations</option>
+            <option value="career_prep" {% if selected_category == 'career_prep' %}selected{% endif %}>Career & Interview Prep</option>
+          </select>
+        </div>
+        <div>
+          <select name="type" class="form-control" onchange="this.form.submit()">
+            <option value="">All Pricing</option>
+            <option value="free" {% if selected_type == 'free' %}selected{% endif %}>Free Courses</option>
+            <option value="paid" {% if selected_type == 'paid' %}selected{% endif %}>Premium Accelerators</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">
+          <i class="fa-solid fa-magnifying-glass"></i> Filter
+        </button>
+      </form>
+    </div>
+
+    <!-- Course Cards Grid -->
+    <div class="grid-3">
+      {% for course in courses %}
+        <div class="card" style="display: flex; flex-direction: column;">
+          <div style="height: 160px; background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(6, 182, 212, 0.25)); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem;">
+            <i class="fa-solid fa-code-branch" style="font-size: 3.5rem; color: #a78bfa;"></i>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
+            <span class="role-badge" style="font-size: 0.72rem; padding: 0.2rem 0.6rem;">
+              {{ course.get_category_display }}
+            </span>
+            <span style="font-size: 0.92rem; font-weight: 700; color: {% if course.is_free %}var(--success){% else %}var(--gold){% endif %};">
+              {% if course.is_free %}FREE{% else %}${{ course.price }}{% endif %}
+            </span>
+          </div>
+
+          <h3 style="font-size: 1.2rem; font-weight: 600; line-height: 1.35; margin-bottom: 0.5rem;">
+            {{ course.title }}
+          </h3>
+
+          <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1.25rem; flex-grow: 1;">
+            {{ course.description|truncatewords:20 }}
+          </p>
+
+          <div style="border-top: 1px solid var(--border); padding-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.82rem; color: var(--text-muted);">
+              <i class="fa-regular fa-clock"></i> {{ course.duration_hours }} hrs &middot; {{ course.total_lessons }} lessons
+            </span>
+            <a href="{% url 'course_detail' course.slug %}" class="btn btn-outline btn-sm">
+              View Course
+            </a>
+          </div>
+        </div>
+      {% empty %}
+        <div style="grid-column: 1 / -1; padding: 4rem 1rem; text-align: center; color: var(--text-muted);">
+          <i class="fa-solid fa-book-open" style="font-size: 3rem; margin-bottom: 1rem; display: block; color: var(--border-light);"></i>
+          <h3>No courses match your selected filter.</h3>
+          <p style="margin-top: 0.5rem;"><a href="{% url 'course_list' %}" style="color: var(--secondary);">Reset filters</a> to view all courses.</p>
+        </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}

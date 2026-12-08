@@ -1,0 +1,75 @@
+{% extends 'mainadmin/admin_base.html' %}
+{% block title %}Role Management - DeviX Control{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+  <div>
+    <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 0.25rem;">Job Roles Directory</h1>
+    <p style="color: var(--text-muted); font-size: 0.92rem;">Manage active technical and non-technical career tracks supported by DeviX.</p>
+  </div>
+</div>
+
+<div class="admin-split-grid">
+  <!-- Add Role Form -->
+  <div class="card" style="padding: 1.75rem;">
+    <h3 style="font-size: 1.15rem; margin-bottom: 1.25rem;">Add New Job Role</h3>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Role Title</label>
+        <input type="text" name="name" class="form-control" placeholder="e.g. Flutter Developer" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select name="category" class="form-control">
+          <option value="technical">Technical</option>
+          <option value="non_technical">Non-Technical</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">FontAwesome Icon Class</label>
+        <input type="text" name="icon_class" class="form-control" value="fa-solid fa-briefcase">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Role Description</label>
+        <textarea name="description" class="form-control" rows="3" placeholder="Brief summary of duties..."></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">
+        <i class="fa-solid fa-plus"></i> Create Role
+      </button>
+    </form>
+  </div>
+
+  <!-- Roles List -->
+  <div class="card" style="padding: 0; overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left;">
+      <thead>
+        <tr style="background: var(--bg-secondary); border-bottom: 1px solid var(--border); color: var(--text-muted);">
+          <th style="padding: 0.85rem 1rem;">Role</th>
+          <th style="padding: 0.85rem 1rem;">Category</th>
+          <th style="padding: 0.85rem 1rem;">Icon</th>
+          <th style="padding: 0.85rem 1rem;">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in roles %}
+          <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 0.85rem 1rem;">
+              <strong>{{ r.name }}</strong>
+            </td>
+            <td style="padding: 0.85rem 1rem; text-transform: capitalize;">{{ r.category }}</td>
+            <td style="padding: 0.85rem 1rem; color: var(--secondary);"><i class="{{ r.icon_class }}"></i></td>
+            <td style="padding: 0.85rem 1rem;">
+              <span class="role-badge" style="font-size: 0.72rem; color: var(--success); border-color: rgba(16, 185, 129, 0.4);">Active</span>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

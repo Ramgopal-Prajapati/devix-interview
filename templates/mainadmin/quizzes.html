@@ -1,0 +1,128 @@
+{% extends 'mainadmin/admin_base.html' %}
+{% block title %}Quizzes & Knowledge Checks - DeviX Control{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+  <div>
+    <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 0.25rem;">Quizzes & Knowledge Checks</h1>
+    <p style="color: var(--text-muted); font-size: 0.92rem;">Interactive tech stack quizzes, question banks, and candidate performance tracking.</p>
+  </div>
+  <a href="{% url 'quiz_list' %}" target="_blank" class="btn btn-outline btn-sm">
+    <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Candidate Quiz Center
+  </a>
+</div>
+
+<!-- Stats -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+  <div class="card" style="padding: 1.25rem; border-left: 4px solid #06b6d4;">
+    <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Categories</div>
+    <div style="font-size: 1.8rem; font-weight: 800; color: #fff;">{{ categories.count }}</div>
+  </div>
+  <div class="card" style="padding: 1.25rem; border-left: 4px solid #8b5cf6;">
+    <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Total Quizzes</div>
+    <div style="font-size: 1.8rem; font-weight: 800; color: #8b5cf6;">{{ total_quizzes }}</div>
+  </div>
+  <div class="card" style="padding: 1.25rem; border-left: 4px solid #10b981;">
+    <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Questions in Bank</div>
+    <div style="font-size: 1.8rem; font-weight: 800; color: #10b981;">{{ total_questions }}</div>
+  </div>
+  <div class="card" style="padding: 1.25rem; border-left: 4px solid #f59e0b;">
+    <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Candidate Attempts</div>
+    <div style="font-size: 1.8rem; font-weight: 800; color: #f59e0b;">{{ total_attempts }}</div>
+  </div>
+</div>
+
+<div class="grid-2" style="grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: start;">
+  
+  <!-- Quizzes Table -->
+  <div class="card" style="padding: 1.75rem;">
+    <h3 style="font-size: 1.2rem; margin-bottom: 1.25rem; font-weight: 700; color: #fff;">
+      <i class="fa-solid fa-spell-check" style="color: #06b6d4;"></i> Available Quizzes
+    </h3>
+
+    {% if quizzes %}
+      <div class="table-responsive">
+        <table class="table" style="width: 100%;">
+          <thead>
+            <tr>
+              <th>Quiz Title</th>
+              <th>Category</th>
+              <th>Difficulty</th>
+              <th>Questions</th>
+              <th>Attempts</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for q in quizzes %}
+              <tr>
+                <td style="font-weight: 600; color: #fff;">
+                  {{ q.title }}
+                </td>
+                <td>
+                  <span class="badge" style="background: rgba(6, 182, 212, 0.15); color: #22d3ee; font-size: 0.72rem;">
+                    {{ q.category.name }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge" style="background: rgba(139, 92, 246, 0.15); color: #c4b5fd; font-size: 0.72rem;">
+                    {{ q.difficulty }}
+                  </span>
+                </td>
+                <td style="color: #94a3b8; font-size: 0.85rem;">
+                  {{ q.question_count }} Qs ({{ q.time_limit_minutes }}m)
+                </td>
+                <td style="color: #e2e8f0; font-weight: 600;">
+                  {{ q.attempt_count }}
+                </td>
+                <td>
+                  <a href="{% url 'quiz_take' q.slug %}" target="_blank" class="btn btn-outline btn-sm" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;">
+                    Test Run <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color: #94a3b8; font-size: 0.9rem;">No quizzes created yet. Seed data to populate initial tech stacks.</p>
+    {% endif %}
+  </div>
+
+  <!-- Recent Candidate Attempts -->
+  <div class="card" style="padding: 1.75rem;">
+    <h3 style="font-size: 1.2rem; margin-bottom: 1.25rem; font-weight: 700; color: #fff;">
+      <i class="fa-solid fa-clock-rotate-left" style="color: #8b5cf6;"></i> Recent Quiz Attempts
+    </h3>
+
+    {% if recent_attempts %}
+      <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+        {% for att in recent_attempts %}
+          <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); padding: 0.85rem 1rem; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 600; color: #fff;">
+                {{ att.user.full_name|default:att.user.email }}
+              </div>
+              <div style="font-size: 0.75rem; color: #64748b;">
+                {{ att.quiz.title }} &middot; {{ att.completed_at|timesince }} ago
+              </div>
+            </div>
+            <div style="text-align: right;">
+              <span class="badge" style="{% if att.is_passed %}background: rgba(16, 185, 129, 0.15); color: #6ee7b7;{% else %}background: rgba(239, 68, 68, 0.15); color: #fca5a5;{% endif %} font-size: 0.75rem;">
+                {{ att.percentage|floatformat:1 }}% &middot; {% if att.is_passed %}Passed{% else %}Failed{% endif %}
+              </span>
+              <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 0.2rem;">
+                {{ att.score }} / {{ att.total_questions }} correct
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color: #94a3b8; font-size: 0.9rem;">No candidate attempts recorded yet.</p>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Platform Features - {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Core Capabilities</div>
+      <h1 class="section-title">Engineered for Realistic Career Preparation</h1>
+      <p class="section-desc">DeviX combines conversational voice AI, multi-metric grading rubrics, and adaptive memory to recreate high-stakes interview conditions.</p>
+    </div>
+
+    <div class="grid-3" style="margin-bottom: 4rem;">
+      <div class="card">
+        <div class="feature-icon-box"><i class="fa-solid fa-microphone-lines"></i></div>
+        <h3 class="feature-title">Speech-to-Text & Voice Synthesis</h3>
+        <p class="feature-desc">DeviX engages in spoken dialogue using standard Web Speech API recognition and synthesis. Speaks questions naturally, respects candidate pauses, and allows prompt re-reading.</p>
+      </div>
+
+      <div class="card">
+        <div class="feature-icon-box" style="background: rgba(6, 182, 212, 0.15); border-color: rgba(6, 182, 212, 0.3); color: var(--secondary);"><i class="fa-solid fa-code"></i></div>
+        <h3 class="feature-title">In-Browser Code Sandbox</h3>
+        <p class="feature-desc">Practice technical coding questions right within the interview room. Solve algorithmic puzzles, review syntax highlighting, and test your code safely without third-party dependencies.</p>
+      </div>
+
+      <div class="card">
+        <div class="feature-icon-box" style="background: rgba(251, 191, 36, 0.15); border-color: rgba(251, 191, 36, 0.3); color: var(--gold);"><i class="fa-solid fa-brain"></i></div>
+        <h3 class="feature-title">Adaptive Progression Engine</h3>
+        <p class="feature-desc">Never get stuck answering the same static questions twice. DeviX tracks previous attempts, skips questions you aced, and revisits weak topics through new practical angles.</p>
+      </div>
+
+      <div class="card">
+        <div class="feature-icon-box" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.3); color: var(--success);"><i class="fa-solid fa-clipboard-check"></i></div>
+        <h3 class="feature-title">Comprehensive Rubric Grading</h3>
+        <p class="feature-desc">Every response is graded on technical correctness, conceptual depth, relevance, structure, and communication. Receive concrete points of strength, missing concepts, and ideal answers.</p>
+      </div>
+
+      <div class="card">
+        <div class="feature-icon-box" style="background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.3); color: var(--danger);"><i class="fa-solid fa-chart-line"></i></div>
+        <h3 class="feature-title">Analytics & Skill Mastery</h3>
+        <p class="feature-desc">Interactive Chart.js visualizations track score evolution across interviews, skill radar profiles, and section-by-section proficiency over time.</p>
+      </div>
+
+      <div class="card">
+        <div class="feature-icon-box" style="background: rgba(168, 85, 247, 0.15); border-color: rgba(168, 85, 247, 0.3); color: #c084fc;"><i class="fa-solid fa-shield-halved"></i></div>
+        <h3 class="feature-title">Privacy & Local Fallback</h3>
+        <p class="feature-desc">Runs with Google Gemini, Hugging Face, or Ollama, backed by a deterministic local rule engine. Voice audio is processed client-side without storing private audio files without explicit user consent.</p>
+      </div>
+    </div>
+
+    <!-- Structured 6-Section Breakdown -->
+    <div class="card" style="padding: 2.5rem; background: var(--bg-secondary);">
+      <h2 style="font-size: 1.6rem; margin-bottom: 1.5rem; text-align: center;">Standard 6-Phase Mock Interview Structure</h2>
+      <div class="grid-3">
+        <div style="border-left: 3px solid var(--primary); padding-left: 1rem;">
+          <h4 style="font-size: 1.05rem; margin-bottom: 0.3rem;">1. HR & Introduction</h4>
+          <p style="font-size: 0.88rem; color: var(--text-secondary);">Ice-breaker, educational background, professional motivation, and career aspirations (5-7 questions).</p>
+        </div>
+        <div style="border-left: 3px solid var(--secondary); padding-left: 1rem;">
+          <h4 style="font-size: 1.05rem; margin-bottom: 0.3rem;">2. Selected Technical Skills</h4>
+          <p style="font-size: 0.88rem; color: var(--text-secondary);">Deep inquiry into selected languages, frameworks, databases, and architectural concepts (10-12 questions).</p>
+        </div>
+        <div style="border-left: 3px solid var(--gold); padding-left: 1rem;">
+          <h4 style="font-size: 1.05rem; margin-bottom: 0.3rem;">3. Role-Specific Domain</h4>
+          <p style="font-size: 0.88rem; color: var(--text-secondary);">Core responsibilities, specialized terminology, and domain scenarios for your targeted job (3-4 questions).</p>
+        </div>
+        <div style="border-left: 3px solid var(--success); padding-left: 1rem;">
+          <h4 style="font-size: 1.05rem; margin-bottom: 0.3rem;">4. Projects & Practical Experience</h4>
+          <p style="font-size: 0.88rem; color: var(--text-secondary);">Discussion of architecture, design trade-offs, critical bug fixes, and personal contributions (5-7 questions).</p>
+        </div>
+        <div style="border-left: 3px solid #f43f5e; padding-left: 1rem;">
+          <h4 style="font-size: 1.05rem; margin-bottom: 0.3rem;">5. Behavioral & Situational</h4>
+          <p style="font-size: 0.88rem; color: var(--text-secondary);">Workplace ethics, tight deadlines, disagreement resolution, and teamwork dynamics (4-5 questions).</p>
+        </div>
+        <div style="border-left: 3px solid #a855f7; padding-left: 1rem;">
+          <h4 style="font-size: 1.05rem; margin-bottom: 0.3rem;">6. Practical Technical Tasks</h4>
+          <p style="font-size: 0.88rem; color: var(--text-secondary);">Live coding challenges, SQL queries, debugging snippets, or spreadsheet calculations (4-5 questions).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

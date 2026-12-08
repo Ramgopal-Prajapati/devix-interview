@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Request Course Access - {{ course.title }} - {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+  <div class="container" style="max-width: 680px;">
+    <div class="card" style="padding: 2.75rem; border: 1px solid rgba(139, 92, 246, 0.3);">
+      
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <div class="brand-icon" style="margin: 0 auto 1rem; width: 52px; height: 52px; font-size: 1.5rem; background: linear-gradient(135deg, var(--primary), var(--secondary));">
+          <i class="fa-solid fa-cart-shopping"></i>
+        </div>
+        <h1 style="font-size: 1.85rem; margin-bottom: 0.35rem;">Course Purchase Request</h1>
+        <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 0;">
+          Submit your request directly to the DeviX Administration Team for course assignment.
+        </p>
+      </div>
+
+      <!-- Course Summary Card -->
+      <div style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.75rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+          <div>
+            <span class="role-badge" style="font-size: 0.72rem; padding: 0.15rem 0.5rem; margin-bottom: 0.35rem; display: inline-block;">
+              {{ course.get_category_display }} &middot; {{ course.difficulty }}
+            </span>
+            <strong style="font-size: 1.15rem; display: block; color: var(--text-main);">{{ course.title }}</strong>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">
+              Instructor: {{ course.instructor }} &middot; {{ course.duration_hours }} Hours &middot; {{ course.total_lessons }} Lessons
+            </span>
+          </div>
+          <div style="text-align: right;">
+            <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Enrollment Fee</span>
+            <span style="font-size: 1.5rem; font-weight: 800; color: var(--gold);">${{ course.price }}</span>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--border); padding-top: 0.85rem; display: flex; justify-content: space-between; font-weight: 700;">
+          <span>Total Payable / Request Amount:</span>
+          <span style="color: var(--gold); font-size: 1.2rem;">${{ course.price }} USD</span>
+        </div>
+      </div>
+
+      <!-- Candidate Contact Details -->
+      <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.75rem;">
+        <strong style="font-size: 0.88rem; color: var(--secondary); display: block; margin-bottom: 0.6rem;">
+          <i class="fa-solid fa-id-card"></i> Candidate Account Information Sent to Admin:
+        </strong>
+        <div class="grid-2" style="font-size: 0.85rem; gap: 0.75rem;">
+          <div>
+            <span style="color: var(--text-muted);">Candidate Name:</span>
+            <strong style="display: block; color: #fff;">{{ user.full_name }}</strong>
+          </div>
+          <div>
+            <span style="color: var(--text-muted);">Email Address:</span>
+            <strong style="display: block; color: #fff;">{{ user.email }}</strong>
+          </div>
+          <div>
+            <span style="color: var(--text-muted);">Mobile Number:</span>
+            <strong style="display: block; color: #fff;">{{ user.profile.mobile_number|default:"Not Provided" }}</strong>
+          </div>
+          <div>
+            <span style="color: var(--text-muted);">Current Track:</span>
+            <strong style="display: block; color: #fff;">{{ user.profile.target_role|default:user.profile.get_role_display }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Request Form -->
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+          <label class="form-label" style="font-size: 0.9rem;">
+            Optional Payment Reference / Note to Administrator
+          </label>
+          <textarea name="request_notes" class="form-control" rows="3" placeholder="e.g. Transaction UTR #, UPI reference, company sponsorship note, or request comments..."></textarea>
+          <div class="form-text" style="font-size: 0.78rem;">
+            This note will be displayed in the Admin Portal for expedited review and assignment.
+          </div>
+        </div>
+
+        <div style="background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.75rem; font-size: 0.88rem; color: #bae6fd; line-height: 1.45;">
+          <i class="fa-solid fa-circle-info" style="color: var(--secondary); margin-right: 0.35rem;"></i>
+          <strong>Admin Verification Workflow:</strong> Once you submit, your request enters the admin queue. The administrator will review and click <strong>"Assign Course"</strong>, which immediately unlocks full lessons and notifies you.
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; box-shadow: 0 0 20px var(--primary-glow); font-weight: 700;">
+          <i class="fa-solid fa-paper-plane"></i> Submit Purchase Request (${{ course.price }})
+        </button>
+
+        <p style="text-align: center; margin-top: 1.25rem; font-size: 0.85rem; margin-bottom: 0;">
+          <a href="{% url 'course_detail' course.slug %}" style="color: var(--text-muted); text-decoration: none;">&larr; Cancel and return to course page</a>
+        </p>
+      </form>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

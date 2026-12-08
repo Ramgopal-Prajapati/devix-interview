@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Demo Interviews - Watch Real AI & Tech Mock Interviews - DeviX{% endblock %}
+
+{% block content %}
+<div class="interview-viewport" style="min-height: calc(100vh - 70px); padding: 3rem 0; background: #070b18;">
+  <div class="container">
+
+    <!-- Hero Header -->
+    <div style="text-align: center; max-width: 760px; margin: 0 auto 3rem;">
+      <div class="role-badge" style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(6, 182, 212, 0.15); border-color: rgba(6, 182, 212, 0.4); color: #a5f3fc; margin-bottom: 1rem; font-size: 0.8rem; padding: 0.35rem 0.85rem;">
+        <i class="fa-solid fa-video"></i> WATCH & LEARN &middot; REAL MOCK INTERVIEWS
+      </div>
+      <h1 style="font-size: 2.4rem; font-weight: 800; color: #fff; margin-bottom: 0.75rem; letter-spacing: -0.5px;">
+        Demo <span style="background: linear-gradient(135deg, #06b6d4, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Interviews</span> Library
+      </h1>
+      <p style="color: #94a3b8; font-size: 1.05rem; line-height: 1.6; margin: 0;">
+        Study authentic technical and behavioral mock interview sessions recorded with industry candidates. Observe candidate communication styles, architectural tradeoffs, and grading insights.
+      </p>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div style="background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 1.25rem 1.5rem; margin-bottom: 2.5rem;">
+      <form method="GET" action="{% url 'demo_interviews_list' %}" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+        
+        <!-- Search Input -->
+        <div style="flex: 1; min-width: 260px; position: relative;">
+          <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #64748b;"></i>
+          <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search by role, skill, or topic (e.g. Python, System Design)..." style="padding-left: 2.5rem; background: #070a14; border-color: rgba(255, 255, 255, 0.1); color: #fff;">
+        </div>
+
+        <!-- Difficulty Dropdown -->
+        <div style="min-width: 160px;">
+          <select name="difficulty" class="form-control" onchange="this.form.submit()" style="background: #070a14; border-color: rgba(255, 255, 255, 0.1); color: #fff;">
+            <option value="">All Difficulties</option>
+            <option value="Beginner" {% if selected_difficulty == 'Beginner' %}selected{% endif %}>Beginner</option>
+            <option value="Intermediate" {% if selected_difficulty == 'Intermediate' %}selected{% endif %}>Intermediate</option>
+            <option value="Advanced" {% if selected_difficulty == 'Advanced' %}selected{% endif %}>Advanced</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-sm" style="padding: 0.6rem 1.25rem;">
+          <i class="fa-solid fa-filter"></i> Apply Filters
+        </button>
+        {% if search_query or selected_role or selected_difficulty %}
+          <a href="{% url 'demo_interviews_list' %}" class="btn btn-outline btn-sm">Reset</a>
+        {% endif %}
+      </form>
+
+      <!-- Quick Role Pills -->
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.05); align-items: center;">
+        <span style="font-size: 0.78rem; color: #94a3b8; font-weight: 600;">Popular Roles:</span>
+        <a href="{% url 'demo_interviews_list' %}" class="ai-action-badge {% if not selected_role %}active{% endif %}" style="text-decoration: none;">
+          All Roles
+        </a>
+        {% for r in roles|slice:":7" %}
+          <a href="?role={{ r.slug }}" class="ai-action-badge {% if selected_role == r.slug %}active{% endif %}" style="text-decoration: none;">
+            {{ r.name }}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Demo Interviews Video Card Grid -->
+    {% if demos %}
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1.5rem;">
+        {% for d in demos %}
+          <div class="video-demo-card" style="background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; overflow: hidden; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; display: flex; flex-direction: column;">
+            
+            <!-- Video Thumbnail with Play Button Overlay -->
+            <a href="{% url 'demo_interview_detail' d.id %}" style="display: block; position: relative; aspect-ratio: 16/9; background: #000; overflow: hidden;">
+              <img src="{{ d.thumbnail_url }}" alt="{{ d.title }}" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.9; transition: transform 0.3s ease;">
+              
+              <!-- Gradient Vignette -->
+              <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%);"></div>
+
+              <!-- Play Icon Center -->
+              <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 52px; height: 52px; border-radius: 50%; background: rgba(6, 182, 212, 0.9); display: flex; align-items: center; justify-content: center; color: #041019; font-size: 1.25rem; box-shadow: 0 0 25px rgba(6, 182, 212, 0.6); transition: transform 0.2s ease;">
+                <i class="fa-solid fa-play" style="margin-left: 3px;"></i>
+              </div>
+
+              <!-- Duration Badge (Bottom-Right) -->
+              <span style="position: absolute; bottom: 10px; right: 12px; background: rgba(0, 0, 0, 0.8); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 4px;">
+                <i class="fa-regular fa-clock"></i> {{ d.duration_minutes }} min
+              </span>
+
+              <!-- Difficulty Badge (Top-Left) -->
+              <span class="role-badge" style="position: absolute; top: 12px; left: 12px; font-size: 0.7rem; background: rgba(139, 92, 246, 0.25); border-color: rgba(139, 92, 246, 0.5); color: #c4b5fd;">
+                {{ d.difficulty }}
+              </span>
+            </a>
+
+            <!-- Card Body Content -->
+            <div style="padding: 1.25rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                  <span style="font-size: 0.78rem; color: #06b6d4; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+                    <i class="fa-solid fa-briefcase"></i> {{ d.role_name|default:"Software Engineer" }}
+                  </span>
+                  <span style="font-size: 0.75rem; color: #94a3b8;">
+                    <i class="fa-regular fa-eye"></i> {{ d.views_count }} views
+                  </span>
+                </div>
+
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin: 0 0 0.5rem 0; line-height: 1.35;">
+                  <a href="{% url 'demo_interview_detail' d.id %}" style="color: #fff; text-decoration: none;">
+                    {{ d.title }}
+                  </a>
+                </h3>
+
+                <p style="font-size: 0.82rem; color: #94a3b8; line-height: 1.5; margin-bottom: 0.85rem;">
+                  {{ d.description|truncatewords:20 }}
+                </p>
+
+                <!-- Key Takeaways Tags -->
+                {% if d.key_takeaways %}
+                  <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 1rem;">
+                    {% for tag in d.key_takeaways|slice:":3" %}
+                      <span style="font-size: 0.7rem; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); color: #cbd5e1; padding: 0.15rem 0.45rem; border-radius: 4px;">
+                        &check; {{ tag }}
+                      </span>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+
+              <!-- Actions Bottom -->
+              <div style="display: flex; gap: 0.6rem; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 0.85rem; align-items: center;">
+                <a href="{% url 'demo_interview_detail' d.id %}" class="btn btn-outline btn-sm" style="flex: 1; text-align: center; color: #06b6d4; border-color: rgba(6, 182, 212, 0.4);">
+                  <i class="fa-solid fa-play"></i> Watch Demo
+                </a>
+                <a href="{% url 'interview_setup' %}" class="btn btn-primary btn-sm" style="padding: 0.45rem 0.85rem; font-size: 0.8rem;" title="Practice this role live with DeviX AI">
+                  <i class="fa-solid fa-headset"></i> Practice Live
+                </a>
+              </div>
+
+            </div>
+
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div style="background: #0d1326; border: 1px dashed rgba(6, 182, 212, 0.3); border-radius: 16px; padding: 3.5rem 2rem; text-align: center; max-width: 560px; margin: 2rem auto;">
+        <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(6, 182, 212, 0.15); border: 2px solid #06b6d4; color: #06b6d4; font-size: 1.8rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
+          <i class="fa-solid fa-video-slash"></i>
+        </div>
+        <h3 style="font-size: 1.3rem; color: #fff; margin-bottom: 0.5rem;">No Demo Interviews Found</h3>
+        <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.5rem;">
+          We couldn't find any videos matching your selected filters. Try searching for a different role or resetting filters.
+        </p>
+        <a href="{% url 'demo_interviews_list' %}" class="btn btn-outline btn-sm">Clear Filters</a>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

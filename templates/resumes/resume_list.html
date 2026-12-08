@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Saved Resumes - DeviX AI{% endblock %}
+
+{% block content %}
+<div class="interview-viewport" style="min-height: calc(100vh - 70px); padding: 3rem 0; background: #070b18;">
+  <div class="container">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h1 style="font-size: 1.8rem; font-weight: 800; color: #fff; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.6rem;">
+          <i class="fa-solid fa-file-waveform" style="color: #06b6d4;"></i> My ATS Resumes
+        </h1>
+        <p style="color: #94a3b8; font-size: 0.92rem; margin: 0;">
+          Create, edit, and optimize unlimited ATS-friendly resumes for your target tech roles.
+        </p>
+      </div>
+
+      <a href="{% url 'resume_builder' %}" class="btn btn-primary" style="background: linear-gradient(135deg, #06b6d4, #8b5cf6); border: none; font-weight: 700; padding: 0.65rem 1.4rem;">
+        <i class="fa-solid fa-plus"></i> Build New Resume
+      </a>
+    </div>
+
+    {% if resumes %}
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem;">
+        {% for r in resumes %}
+          <div style="background: #0d1326; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 1.25rem; transition: transform 0.2s ease, border-color 0.2s ease; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+                <div>
+                  <h3 style="font-size: 1.1rem; font-weight: 700; color: #fff; margin: 0 0 0.25rem 0;">{{ r.title }}</h3>
+                  <span style="font-size: 0.8rem; color: #06b6d4; font-weight: 600;">{{ r.target_role }}</span>
+                </div>
+                <span class="role-badge" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; font-size: 0.75rem;">
+                  ATS {{ r.ats_score }}%
+                </span>
+              </div>
+
+              <p style="font-size: 0.82rem; color: #94a3b8; margin-bottom: 1rem; line-height: 1.4;">
+                Template: <strong style="color: #e2e8f0;">{{ r.get_template_choice_display }}</strong> &middot; Last updated: {{ r.updated_at|date:"M d, Y" }}
+              </p>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 0.85rem;">
+              <a href="{% url 'resume_builder_edit' r.id %}" class="btn btn-outline btn-sm" style="flex: 1; text-align: center; color: #06b6d4; border-color: rgba(6, 182, 212, 0.4);">
+                <i class="fa-solid fa-pen-to-square"></i> Edit
+              </a>
+              <a href="{% url 'resume_preview' r.id %}" class="btn btn-outline btn-sm" style="text-align: center;" title="View & Print">
+                <i class="fa-solid fa-eye"></i>
+              </a>
+              <form method="POST" action="{% url 'resume_delete' r.id %}" onsubmit="return confirm('Are you sure you want to delete this resume?');" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline btn-sm" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.4);" title="Delete">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div style="background: #0d1326; border: 1px dashed rgba(6, 182, 212, 0.3); border-radius: 16px; padding: 3rem 2rem; text-align: center; max-width: 580px; margin: 2rem auto;">
+        <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(6, 182, 212, 0.15); border: 2px solid #06b6d4; color: #06b6d4; font-size: 1.8rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
+          <i class="fa-solid fa-file-circle-plus"></i>
+        </div>
+        <h3 style="font-size: 1.3rem; color: #fff; margin-bottom: 0.5rem;">No Resumes Created Yet</h3>
+        <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.5;">
+          Use our AI-powered builder to create your first ATS-friendly resume in under 3 minutes with real-time feedback and high-impact metric bullet suggestions.
+        </p>
+        <a href="{% url 'resume_builder' %}" class="btn btn-primary" style="background: linear-gradient(135deg, #06b6d4, #8b5cf6); border: none; font-weight: 700;">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Launch Resume Builder
+        </a>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

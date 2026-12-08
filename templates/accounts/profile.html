@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Profile - {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+  <div class="container" style="max-width: 1000px;">
+
+    <!-- Profile Header Banner Card -->
+    <div class="card" style="padding: 2.5rem; margin-bottom: 2rem; position: relative; overflow: hidden; border: 1px solid rgba(139, 92, 246, 0.25); background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(30, 27, 75, 0.5));">
+      <div style="position: absolute; top: -40px; right: -40px; width: 160px; height: 160px; background: radial-gradient(circle, rgba(139, 92, 246, 0.2), transparent 70%); border-radius: 50%; pointer-events: none;"></div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; position: relative; z-index: 2;">
+        <div style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+          <!-- Avatar -->
+          <div style="width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; font-size: 2.25rem; font-weight: 700; color: #fff; overflow: hidden; box-shadow: 0 0 25px var(--primary-glow); border: 3px solid rgba(255, 255, 255, 0.15);">
+            {% if profile.profile_picture %}
+              <img src="{{ profile.profile_picture.url }}" alt="{{ user.full_name }}" style="width: 100%; height: 100%; object-fit: cover;">
+            {% else %}
+              {{ user.full_name|slice:":1"|upper }}
+            {% endif %}
+          </div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+              <h1 style="font-size: 1.85rem; margin-bottom: 0;">{{ user.full_name }}</h1>
+              <span class="role-badge" style="font-size: 0.78rem;">{{ profile.get_role_display }}</span>
+            </div>
+            <p style="color: var(--secondary); font-size: 1rem; font-weight: 600; margin-top: 0.35rem; margin-bottom: 0.25rem;">
+              {{ profile.target_role|default:"Aspiring Candidate" }}
+              {% if profile.target_company %}
+                <span style="color: var(--text-muted); font-weight: 400;">&bull; Targeting {{ profile.target_company }}</span>
+              {% endif %}
+            </p>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0;">
+              <i class="fa-regular fa-envelope"></i> {{ user.email }} &middot;
+              <i class="fa-solid fa-location-dot" style="margin-left: 0.5rem;"></i> {{ profile.address_city|default:"Location not set" }} &middot;
+              Member since {{ user.date_joined|date:"M Y" }}
+            </p>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <a href="{% url 'edit_profile' %}" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-pen-to-square"></i> Edit Profile & Voice
+          </a>
+          <a href="{% url 'change_password' %}" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-key"></i> Security
+          </a>
+        </div>
+      </div>
+
+      <!-- Social & Portfolio Links -->
+      {% if profile.github_url or profile.linkedin_url or profile.portfolio_url or profile.resume %}
+        <div style="margin-top: 1.5rem; pt-3; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+          {% if profile.github_url %}
+            <a href="{{ profile.github_url }}" target="_blank" class="btn btn-outline btn-sm" style="font-size: 0.82rem; padding: 0.3rem 0.75rem;">
+              <i class="fa-brands fa-github"></i> GitHub
+            </a>
+          {% endif %}
+          {% if profile.linkedin_url %}
+            <a href="{{ profile.linkedin_url }}" target="_blank" class="btn btn-outline btn-sm" style="font-size: 0.82rem; padding: 0.3rem 0.75rem; color: #38bdf8;">
+              <i class="fa-brands fa-linkedin"></i> LinkedIn
+            </a>
+          {% endif %}
+          {% if profile.portfolio_url %}
+            <a href="{{ profile.portfolio_url }}" target="_blank" class="btn btn-outline btn-sm" style="font-size: 0.82rem; padding: 0.3rem 0.75rem;">
+              <i class="fa-solid fa-globe"></i> Portfolio
+            </a>
+          {% endif %}
+          {% if profile.resume %}
+            <a href="{{ profile.resume.url }}" target="_blank" class="btn btn-primary btn-sm" style="font-size: 0.82rem; padding: 0.3rem 0.85rem;">
+              <i class="fa-solid fa-file-pdf"></i> View Resume
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Quick Interview Metrics -->
+    <div class="grid-3" style="margin-bottom: 2rem;">
+      <div class="card" style="text-align: center; padding: 1.5rem; border: 1px solid rgba(6, 182, 212, 0.2);">
+        <div style="font-size: 2.25rem; font-weight: 700; color: var(--secondary);">{{ total_interviews }}</div>
+        <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">Total Mock Sessions</div>
+      </div>
+      <div class="card" style="text-align: center; padding: 1.5rem; border: 1px solid rgba(16, 185, 129, 0.2);">
+        <div style="font-size: 2.25rem; font-weight: 700; color: var(--success);">{{ completed_interviews }}</div>
+        <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">Completed Interviews</div>
+      </div>
+      <div class="card" style="text-align: center; padding: 1.5rem; border: 1px solid rgba(251, 191, 36, 0.2);">
+        <div style="font-size: 1.25rem; font-weight: 700; color: var(--gold); padding: 0.5rem 0;">{{ profile.get_experience_level_display }}</div>
+        <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">Experience Track</div>
+      </div>
+    </div>
+
+    <!-- DeviX Voice & AI Interviewer Configuration Card -->
+    <div class="card" style="padding: 2rem; margin-bottom: 2rem; border: 1px solid rgba(139, 92, 246, 0.3); background: rgba(139, 92, 246, 0.04);">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;">
+        <h3 style="font-size: 1.2rem; margin-bottom: 0; display: flex; align-items: center; gap: 0.6rem;">
+          <i class="fa-solid fa-microphone-lines" style="color: var(--primary);"></i> DeviX AI Interviewer Configuration
+        </h3>
+        <button id="testVoiceBtn" class="btn btn-outline btn-sm" style="color: var(--secondary); border-color: var(--secondary);">
+          <i class="fa-solid fa-volume-high"></i> Listen to DeviX Sample Voice
+        </button>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Active Voice</span>
+          <span style="font-size: 0.95rem; font-weight: 600; color: #a78bfa;">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> {{ profile.preferred_voice|default:"Indian English Female (DeviX Soft)" }}
+          </span>
+        </div>
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Voice Pitch</span>
+          <span style="font-size: 0.95rem; font-weight: 600; color: var(--text-primary);">
+            {{ profile.voice_pitch }}x (Soft & Gentle Cadence)
+          </span>
+        </div>
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Voice Speed</span>
+          <span style="font-size: 0.95rem; font-weight: 600; color: var(--text-primary);">
+            {{ profile.voice_speed }}x (Unhurried & Calm Pace)
+          </span>
+        </div>
+      </div>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 1rem; margin-bottom: 0;">
+        <i class="fa-solid fa-circle-info" style="color: var(--secondary);"></i>
+        DeviX speaks in pure, natural English with an Indian accent and listens hands-free without requiring button clicks. You can customize pitch and voice in <a href="{% url 'edit_profile' %}" style="color: var(--secondary);">Profile Settings</a>.
+      </p>
+    </div>
+
+    <!-- Candidate Background & Skills Details -->
+    <div class="card" style="padding: 2rem; margin-bottom: 2rem;">
+      <h3 style="font-size: 1.25rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;">
+        <i class="fa-solid fa-id-card-clip" style="color: var(--primary);"></i> Candidate Details & Domain Focus
+      </h3>
+      <div class="grid-2">
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Education Level</span>
+          <span style="font-size: 0.95rem; font-weight: 500;">{{ profile.get_education_level_display }}</span>
+        </div>
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">College or Organization</span>
+          <span style="font-size: 0.95rem; font-weight: 500;">{{ profile.college_or_organization|default:"Not specified" }}</span>
+        </div>
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Mobile Number</span>
+          <span style="font-size: 0.95rem; font-weight: 500;">{{ profile.mobile_number|default:"Not specified" }}</span>
+        </div>
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Interview Category</span>
+          <span style="font-size: 0.95rem; font-weight: 500;">{{ profile.get_interview_category_display }}</span>
+        </div>
+      </div>
+
+      {% if profile.primary_skills %}
+        <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+          <span style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 0.5rem;">Core Skills</span>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            {% for sk in profile.primary_skills.split %}
+              <span class="role-badge" style="font-size: 0.8rem;">{{ sk|cut:"," }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if profile.bio %}
+        <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+          <span style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Bio / Career Summary</span>
+          <p style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 0;">{{ profile.bio }}</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Quick Action Banner -->
+    <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-top: 2rem;">
+      <a href="{% url 'interview_setup' %}" class="btn btn-primary btn-lg">
+        <i class="fa-solid fa-microphone"></i> Start Live AI Interview
+      </a>
+      <a href="{% url 'dashboard' %}" class="btn btn-outline btn-lg">
+        <i class="fa-solid fa-chart-line"></i> View Detailed Dashboard
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- Audio Test Script -->
+<script>
+  document.getElementById('testVoiceBtn').addEventListener('click', () => {
+    if (!('speechSynthesis' in window)) {
+      alert("Browser does not support Speech Synthesis.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance("Hello {{ user.short_name }}! I am DeviX, your AI interviewer. I speak in a soft, natural tone and I am ready whenever you want to practice.");
+    const voices = window.speechSynthesis.getVoices();
+    let picked = voices.find(v => (v.lang === 'en-IN' || v.lang.startsWith('en-IN')) && (v.name.toLowerCase().includes('heera') || v.name.toLowerCase().includes('neerja') || v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('india')));
+    if (!picked) picked = voices.find(v => v.lang.startsWith('en') && (v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('zira') || v.name.toLowerCase().includes('natural')));
+    if (picked) utterance.voice = picked;
+    utterance.pitch = {{ profile.voice_pitch|default:1.15 }};
+    utterance.rate = {{ profile.voice_speed|default:0.92 }};
+    window.speechSynthesis.speak(utterance);
+  });
+</script>
+{% endblock %}

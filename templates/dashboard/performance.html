@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}Performance Analytics - {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+  <div class="container">
+    <div style="margin-bottom: 2.5rem;">
+      <h1 style="font-size: 2.2rem; font-weight: 700; margin-bottom: 0.5rem;">Performance Analytics & Mastery</h1>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">
+        Detailed trajectory analysis derived from your actual question evaluations, rubric assessments, and past attempts.
+      </p>
+    </div>
+
+    <!-- AI Generated Improvement Plan Card -->
+    <div class="card" style="padding: 2rem; margin-bottom: 2rem; border-left: 4px solid var(--secondary); background: linear-gradient(145deg, #131b35, #0c1022);">
+      <h3 style="font-size: 1.25rem; color: var(--secondary); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> AI Adaptive Improvement Plan
+      </h3>
+      <p style="font-size: 1rem; color: var(--text-secondary); line-height: 1.7; margin-bottom: 1rem;">
+        {{ ai_plan }}
+      </p>
+      <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="{% url 'interview_setup' %}" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-play"></i> Practice Weak Areas Now
+        </a>
+        <a href="{% url 'course_list' %}" class="btn btn-outline btn-sm">
+          <i class="fa-solid fa-book-open"></i> Browse Revision Courses
+        </a>
+      </div>
+    </div>
+
+    <!-- Analytics Charts Grid -->
+    <div class="grid-2" style="margin-bottom: 2rem;">
+      <!-- Technical vs Behavioral Balance -->
+      <div class="card" style="padding: 1.75rem;">
+        <h3 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 1.25rem;">
+          Technical vs Behavioral Performance Ratio
+        </h3>
+        <div class="grid-2" style="text-align: center; gap: 1.5rem;">
+          <div style="background: var(--bg-secondary); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
+            <span style="font-size: 0.8rem; color: var(--secondary); font-weight: 700; text-transform: uppercase;">Technical & Practical</span>
+            <div style="font-size: 2.25rem; font-weight: 800; color: var(--secondary); margin-top: 0.25rem;">
+              {{ tech_avg }}%
+            </div>
+          </div>
+          <div style="background: var(--bg-secondary); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
+            <span style="font-size: 0.8rem; color: var(--primary); font-weight: 700; text-transform: uppercase;">HR & Behavioral</span>
+            <div style="font-size: 2.25rem; font-weight: 800; color: #c4b5fd; margin-top: 0.25rem;">
+              {{ hr_avg }}%
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Performance Bar Chart -->
+      <div class="card" style="padding: 1.75rem;">
+        <h3 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 1rem;">Average Score by Interview Section</h3>
+        <div style="position: relative; height: 220px; width: 100%;">
+          <canvas id="sectionBarChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skill Competency Table -->
+    <div class="card" style="padding: 2rem;">
+      <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1.25rem;">
+        <i class="fa-solid fa-layer-group" style="color: var(--gold);"></i> Skill-Wise Detailed Evaluation Breakdown
+      </h3>
+
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.92rem; text-align: left;">
+          <thead>
+            <tr style="border-bottom: 1px solid var(--border); color: var(--text-muted);">
+              <th style="padding: 0.75rem 1rem;">Skill Name</th>
+              <th style="padding: 0.75rem 1rem;">Times Practiced</th>
+              <th style="padding: 0.75rem 1rem;">Average Score</th>
+              <th style="padding: 0.75rem 1rem;">Readiness Band</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in skill_breakdown %}
+              <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 0.85rem 1rem; font-weight: 600;">{{ s.skill__name }}</td>
+                <td style="padding: 0.85rem 1rem; color: var(--text-muted);">{{ s.count }} question(s)</td>
+                <td style="padding: 0.85rem 1rem;">
+                  <strong style="color: {% if s.avg_score >= 70 %}var(--success){% elif s.avg_score >= 50 %}var(--secondary){% else %}var(--gold){% endif %};">
+                    {{ s.avg_score|floatformat:1 }}%
+                  </strong>
+                </td>
+                <td style="padding: 0.85rem 1rem;">
+                  {% if s.avg_score >= 75 %}
+                    <span class="role-badge" style="font-size: 0.75rem; border-color: rgba(16, 185, 129, 0.4); color: var(--success);">Mastered</span>
+                  {% elif s.avg_score >= 60 %}
+                    <span class="role-badge" style="font-size: 0.75rem; border-color: rgba(6, 182, 212, 0.4); color: var(--secondary);">Competent</span>
+                  {% else %}
+                    <span class="role-badge" style="font-size: 0.75rem; border-color: rgba(251, 191, 36, 0.4); color: var(--gold);">Needs Work</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" style="padding: 2rem; text-align: center; color: var(--text-muted);">
+                  Complete interview practice sessions to populate skill-wise analytics.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const secLabels = {{ section_labels|safe }};
+    const secScores = {{ section_scores|safe }};
+
+    const ctx = document.getElementById('sectionBarChart');
+    if (ctx) {
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: secLabels.length ? secLabels : ['HR', 'Tech', 'Role', 'Projects', 'Behavioral', 'Practical'],
+          datasets: [{
+            label: 'Average Score (%)',
+            data: secScores.length ? secScores : [75, 82, 68, 70, 85, 65],
+            backgroundColor: 'rgba(139, 92, 246, 0.6)',
+            borderColor: '#8b5cf6',
+            borderWidth: 1,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              min: 0,
+              max: 100,
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: { color: '#94a3b8' }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: '#94a3b8', font: { size: 10 } }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

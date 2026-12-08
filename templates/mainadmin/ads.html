@@ -1,0 +1,237 @@
+{% extends 'mainadmin/admin_base.html' %}
+
+{% block title %}Advertisements & Popups Management - DeviX Control{% endblock %}
+
+{% block content %}
+<div style="max-width: 1300px; margin: 0 auto;">
+
+  <!-- Header & Actions -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem;">
+        <span>Platform Marketing</span> &bull; <span>Lead Generation &amp; Announcements</span>
+      </div>
+      <h1 style="font-size: 1.85rem; font-weight: 800; color: #fff; margin: 0; display: flex; align-items: center; gap: 0.75rem;">
+        <i class="fa-solid fa-bullhorn" style="color: #f59e0b;"></i> Advertisements &amp; Popups
+      </h1>
+    </div>
+
+    <div style="display: flex; gap: 0.75rem;">
+      <a href="{% url 'mainadmin_ad_create' %}" class="btn btn-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; font-weight: 700; padding: 0.65rem 1.4rem;">
+        <i class="fa-solid fa-plus-circle"></i> Create New Advertisement
+      </a>
+    </div>
+  </div>
+
+  <!-- Analytics Stats Cards -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+    <div class="card" style="padding: 1.25rem 1.5rem; background: #0d1226; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 4px solid #f59e0b; border-radius: 12px;">
+      <span style="font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; font-weight: 600;"><i class="fa-solid fa-rectangle-ad"></i> Total Ads</span>
+      <div style="font-size: 2rem; font-weight: 800; color: #fff; margin-top: 0.25rem;">{{ total_ads }}</div>
+      <span style="font-size: 0.75rem; color: #64748b;">Created across platform</span>
+    </div>
+
+    <div class="card" style="padding: 1.25rem 1.5rem; background: #0d1226; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 4px solid #10b981; border-radius: 12px;">
+      <span style="font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; font-weight: 600;"><i class="fa-solid fa-circle-play"></i> Active Running</span>
+      <div style="font-size: 2rem; font-weight: 800; color: #10b981; margin-top: 0.25rem;">{{ active_ads }}</div>
+      <span style="font-size: 0.75rem; color: #64748b;">Currently live to visitors</span>
+    </div>
+
+    <div class="card" style="padding: 1.25rem 1.5rem; background: #0d1226; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 4px solid #06b6d4; border-radius: 12px;">
+      <span style="font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; font-weight: 600;"><i class="fa-solid fa-eye"></i> Total Impressions</span>
+      <div style="font-size: 2rem; font-weight: 800; color: #06b6d4; margin-top: 0.25rem;">{{ total_impressions }}</div>
+      <span style="font-size: 0.75rem; color: #64748b;">Popups &amp; banners viewed</span>
+    </div>
+
+    <div class="card" style="padding: 1.25rem 1.5rem; background: #0d1226; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 4px solid #8b5cf6; border-radius: 12px;">
+      <span style="font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; font-weight: 600;"><i class="fa-solid fa-arrow-pointer"></i> Total Clicks</span>
+      <div style="font-size: 2rem; font-weight: 800; color: #a78bfa; margin-top: 0.25rem;">{{ total_clicks }}</div>
+      <span style="font-size: 0.75rem; color: #64748b;">Avg CTR: <strong style="color: #cbd5e1;">{{ overall_ctr }}%</strong></span>
+    </div>
+  </div>
+
+  <!-- Filter & Search Toolbar -->
+  <div class="card" style="padding: 1.25rem; margin-bottom: 2rem; background: #0d1226; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px;">
+    <form method="GET" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+      
+      <div style="flex: 1; min-width: 260px; position: relative;">
+        <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #64748b;"></i>
+        <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search by ad headline, subtitle, offer terms..." style="padding-left: 2.6rem; background: #070a14; border-color: rgba(255, 255, 255, 0.1); color: #fff;">
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <select name="type" class="form-control" style="width: auto; background: #070a14; border-color: rgba(255, 255, 255, 0.1); color: #fff;" onchange="this.form.submit()">
+          <option value="">All Display Formats</option>
+          <option value="both" {% if type_filter == 'both' %}selected{% endif %}>Popup Modal &amp; Notification</option>
+          <option value="popup" {% if type_filter == 'popup' %}selected{% endif %}>Popup Modal Only</option>
+          <option value="notification" {% if type_filter == 'notification' %}selected{% endif %}>Notification Only</option>
+          <option value="banner" {% if type_filter == 'banner' %}selected{% endif %}>Top Announcement Banner</option>
+        </select>
+
+        <select name="status" class="form-control" style="width: auto; background: #070a14; border-color: rgba(255, 255, 255, 0.1); color: #fff;" onchange="this.form.submit()">
+          <option value="">All Statuses</option>
+          <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active Only</option>
+          <option value="paused" {% if status_filter == 'paused' %}selected{% endif %}>Paused Only</option>
+        </select>
+
+        {% if search_query or type_filter or status_filter %}
+          <a href="{% url 'mainadmin_ads' %}" class="btn btn-outline btn-sm" style="display: flex; align-items: center; gap: 0.35rem;">
+            <i class="fa-solid fa-xmark"></i> Clear Filters
+          </a>
+        {% endif %}
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Ads Table Card -->
+  <div class="card" style="background: #0d1226; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; overflow: hidden; padding: 0;">
+    <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); display: flex; justify-content: space-between; align-items: center;">
+      <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+        <i class="fa-solid fa-list-check" style="color: #06b6d4;"></i> Configured Advertisements ({{ ads.count }})
+      </h3>
+      <span style="font-size: 0.8rem; color: #94a3b8;">Ordered by Priority &amp; Creation Time</span>
+    </div>
+
+    {% if ads %}
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem;">
+          <thead>
+            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.08); color: #94a3b8; font-size: 0.78rem; text-transform: uppercase;">
+              <th style="padding: 0.9rem 1.25rem;">Advertisement</th>
+              <th style="padding: 0.9rem 1rem;">Display Mode</th>
+              <th style="padding: 0.9rem 1rem;">Audience &amp; Page</th>
+              <th style="padding: 0.9rem 1rem;">Performance</th>
+              <th style="padding: 0.9rem 1rem;">Status</th>
+              <th style="padding: 0.9rem 1.25rem; text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ad in ads %}
+              <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #cbd5e1;">
+                
+                <!-- Ad Details & Image -->
+                <td style="padding: 1rem 1.25rem;">
+                  <div style="display: flex; align-items: center; gap: 1rem;">
+                    {% if ad.image_url %}
+                      <img src="{{ ad.image_url }}" alt="{{ ad.title }}" style="width: 58px; height: 58px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0;">
+                    {% else %}
+                      <div style="width: 58px; height: 58px; border-radius: 8px; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); display: flex; align-items: center; justify-content: center; color: #f59e0b; font-size: 1.4rem; flex-shrink: 0;">
+                        <i class="fa-solid fa-bullhorn"></i>
+                      </div>
+                    {% endif %}
+
+                    <div>
+                      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; flex-wrap: wrap;">
+                        <span class="role-badge" style="background: {{ ad.badge_bg }}; color: {{ ad.badge_hex }}; border-color: {{ ad.badge_hex }}; font-size: 0.68rem; padding: 0.15rem 0.5rem;">
+                          {{ ad.badge_text }}
+                        </span>
+                        <strong style="color: #fff; font-size: 0.95rem;">{{ ad.title }}</strong>
+                      </div>
+                      {% if ad.subtitle %}
+                        <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 0.25rem;">{{ ad.subtitle }}</div>
+                      {% endif %}
+                      <div style="font-size: 0.74rem; color: #64748b;">
+                        CTA: <span style="color: #06b6d4;">{{ ad.cta_text }}</span> &rarr; <span style="color: #cbd5e1;">{{ ad.cta_url }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Display Mode -->
+                <td style="padding: 1rem;">
+                  {% if ad.display_type == 'both' %}
+                    <span class="role-badge" style="background: rgba(139, 92, 246, 0.15); border-color: rgba(139, 92, 246, 0.4); color: #c4b5fd; font-size: 0.74rem;">
+                      <i class="fa-solid fa-layer-group"></i> Popup &amp; Notification
+                    </span>
+                  {% elif ad.display_type == 'popup' %}
+                    <span class="role-badge" style="background: rgba(6, 182, 212, 0.15); border-color: rgba(6, 182, 212, 0.4); color: #67e8f9; font-size: 0.74rem;">
+                      <i class="fa-regular fa-window-restore"></i> Popup Modal ({{ ad.popup_delay_seconds }}s)
+                    </span>
+                  {% elif ad.display_type == 'notification' %}
+                    <span class="role-badge" style="background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; font-size: 0.74rem;">
+                      <i class="fa-solid fa-bell"></i> Notification Only
+                    </span>
+                  {% elif ad.display_type == 'banner' %}
+                    <span class="role-badge" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; font-size: 0.74rem;">
+                      <i class="fa-solid fa-bars"></i> Top Announcement Banner
+                    </span>
+                  {% endif %}
+                </td>
+
+                <!-- Audience & Targeting -->
+                <td style="padding: 1rem;">
+                  <div style="font-size: 0.82rem; color: #cbd5e1; margin-bottom: 0.2rem;">
+                    <i class="fa-solid fa-users" style="color: #06b6d4; font-size: 0.75rem;"></i> {{ ad.get_target_audience_display }}
+                  </div>
+                  <div style="font-size: 0.75rem; color: #64748b;">
+                    <i class="fa-solid fa-compass" style="color: #8b5cf6; font-size: 0.72rem;"></i> {{ ad.get_page_target_display }}
+                  </div>
+                </td>
+
+                <!-- Performance Metrics -->
+                <td style="padding: 1rem;">
+                  <div style="font-size: 0.86rem; color: #fff;">
+                    <i class="fa-solid fa-eye" style="color: #06b6d4; font-size: 0.78rem;"></i> {{ ad.impressions_count }} views
+                  </div>
+                  <div style="font-size: 0.78rem; color: #94a3b8; margin-top: 0.15rem;">
+                    <i class="fa-solid fa-arrow-pointer" style="color: #8b5cf6; font-size: 0.75rem;"></i> {{ ad.clicks_count }} clicks (<strong style="color: #10b981;">{{ ad.ctr }}%</strong> CTR)
+                  </div>
+                </td>
+
+                <!-- Status & Quick Toggle -->
+                <td style="padding: 1rem;">
+                  {% if ad.is_active %}
+                    <a href="{% url 'mainadmin_ad_toggle' ad.id %}" class="role-badge" style="background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.4); color: #34d399; text-decoration: none; cursor: pointer;" title="Click to Pause">
+                      <i class="fa-solid fa-circle-check"></i> Active
+                    </a>
+                  {% else %}
+                    <a href="{% url 'mainadmin_ad_toggle' ad.id %}" class="role-badge" style="background: rgba(100, 116, 139, 0.18); border-color: rgba(100, 116, 139, 0.4); color: #94a3b8; text-decoration: none; cursor: pointer;" title="Click to Activate">
+                      <i class="fa-solid fa-circle-pause"></i> Paused
+                    </a>
+                  {% endif %}
+                </td>
+
+                <!-- Action Buttons -->
+                <td style="padding: 1rem 1.25rem; text-align: right;">
+                  <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                    
+                    <!-- Broadcast Notification -->
+                    <a href="{% url 'mainadmin_ad_broadcast' ad.id %}" onclick="return confirm('Broadcast this advertisement notification to all candidate inboxes?')" class="btn btn-outline btn-sm" style="padding: 0.35rem 0.65rem; color: #f59e0b; border-color: rgba(245, 158, 11, 0.4);" title="Broadcast to Notification Center">
+                      <i class="fa-solid fa-paper-plane"></i>
+                    </a>
+
+                    <!-- Edit -->
+                    <a href="{% url 'mainadmin_ad_edit' ad.id %}" class="btn btn-outline btn-sm" style="padding: 0.35rem 0.65rem;" title="Edit Ad">
+                      <i class="fa-solid fa-pen-to-square"></i>
+                    </a>
+
+                    <!-- Delete -->
+                    <a href="{% url 'mainadmin_ad_delete' ad.id %}" onclick="return confirm('Are you sure you want to permanently delete this advertisement?')" class="btn btn-outline btn-sm" style="padding: 0.35rem 0.65rem; color: #ef4444; border-color: rgba(239, 68, 68, 0.4);" title="Delete Ad">
+                      <i class="fa-solid fa-trash"></i>
+                    </a>
+
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div style="text-align: center; padding: 4rem 1.5rem; color: #64748b;">
+        <div style="font-size: 3rem; margin-bottom: 1rem; color: #334155;"><i class="fa-solid fa-bullhorn"></i></div>
+        <h3 style="color: #fff; font-size: 1.2rem; margin-bottom: 0.5rem;">No Advertisements Found</h3>
+        <p style="font-size: 0.9rem; max-width: 480px; margin: 0 auto 1.5rem;">
+          Create your first popup advertisement or notification announcement to promote special offers, new platform features, or live masterclasses.
+        </p>
+        <a href="{% url 'mainadmin_ad_create' %}" class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; font-weight: 700;">
+          <i class="fa-solid fa-plus-circle"></i> Create First Advertisement
+        </a>
+      </div>
+    {% endif %}
+
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Terms of Service - {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+  <div class="container" style="max-width: 860px;">
+    <div class="card" style="padding: 3rem;">
+      <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Terms of Service</h1>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 2rem;">Last Updated: October 2026</p>
+
+      <h3 style="color: var(--gold); margin-bottom: 0.75rem;">1. Simulated Practice Disclaimer</h3>
+      <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6;">
+        DeviX is an educational self-assessment platform. Scores, performance bands, and outcomes like <em>"Practice Ready"</em> or <em>"Almost Ready"</em> are simulated benchmarks designed solely to help candidates identify areas of improvement. <strong>DeviX does not represent an actual hiring employer, and practicing on this platform does not guarantee job placement or employment offers.</strong>
+      </p>
+
+      <h3 style="color: var(--gold); margin-bottom: 0.75rem;">2. User Conduct & Security</h3>
+      <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6;">
+        Users agree not to submit malicious payloads, reverse engineer system endpoints, abuse automated request scripts, or attempt unauthorized access to other candidates' profiles or administrator portals.
+      </p>
+
+      <h3 style="color: var(--gold); margin-bottom: 0.75rem;">3. Fair Use & Rate Limits</h3>
+      <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6;">
+        To guarantee reliable service across our community, DeviX enforces daily request and interview limits on free tiers. Abuse of free-tier AI endpoints may result in account throttling or temporary suspension.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,343 @@
+{% extends 'mainadmin/admin_base.html' %}
+
+{% block title %}{{ action }} Advertisement - DeviX Control{% endblock %}
+
+{% block content %}
+<div style="max-width: 1280px; margin: 0 auto;">
+
+  <!-- Breadcrumb -->
+  <div style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #64748b;">
+    <a href="{% url 'mainadmin_ads' %}" style="color: #94a3b8; text-decoration: none;"><i class="fa-solid fa-bullhorn"></i> Advertisements</a>
+    <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem;"></i>
+    <span style="color: #f59e0b;">{{ action }} Advertisement</span>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+      <h1 style="font-size: 1.85rem; font-weight: 800; color: #fff; margin: 0;">
+        {{ action }} Advertisement &amp; Announcement
+      </h1>
+      <p style="color: #94a3b8; font-size: 0.9rem; margin: 0.25rem 0 0;">
+        Configure banner images, popups, targeting, and candidate notifications with real-time preview.
+      </p>
+    </div>
+  </div>
+
+  <!-- Form & Live Preview Grid -->
+  <div style="display: grid; grid-template-columns: 1.25fr 1fr; gap: 2rem; align-items: start;">
+    
+    <!-- LEFT: Configuration Form Card -->
+    <div class="card" style="background: #0d1226; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 2rem;">
+      <form method="POST" enctype="multipart/form-data" id="adConfigForm">
+        {% csrf_token %}
+
+        <!-- Headline & Subtitle -->
+        <div style="margin-bottom: 1.25rem;">
+          <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+            <i class="fa-solid fa-heading" style="color: #06b6d4;"></i> Ad Headline / Title *
+          </label>
+          <input type="text" name="title" id="formTitle" required value="{{ ad.title|default:'' }}" class="form-control" placeholder="e.g. 50% OFF 1-on-1 FAANG Mock Interviews!" style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+        </div>
+
+        <div style="margin-bottom: 1.25rem;">
+          <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+            <i class="fa-solid fa-quote-left" style="color: #06b6d4;"></i> Subtitle / Hook (Optional)
+          </label>
+          <input type="text" name="subtitle" id="formSubtitle" value="{{ ad.subtitle|default:'' }}" class="form-control" placeholder="e.g. Limited Career Sprint Offer - Valid for Next 48 Hours" style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+        </div>
+
+        <!-- Detailed Description / Content -->
+        <div style="margin-bottom: 1.25rem;">
+          <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+            <i class="fa-solid fa-paragraph" style="color: #06b6d4;"></i> Ad Description &amp; Offer Details *
+          </label>
+          <textarea name="content" id="formContent" rows="3" required class="form-control" placeholder="Explain the key value proposition, mentor credentials, or discount code..." style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">{{ ad.content|default:'' }}</textarea>
+        </div>
+
+        <!-- Display Format & Badge Color -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+          <div>
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+              <i class="fa-solid fa-layer-group" style="color: #06b6d4;"></i> Display Format *
+            </label>
+            <select name="display_type" id="formDisplayType" class="form-control" style="width: 100%; padding: 0.7rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+              <option value="both" {% if ad.display_type == 'both' or not ad %}selected{% endif %}>Popup Modal &amp; Notification</option>
+              <option value="popup" {% if ad.display_type == 'popup' %}selected{% endif %}>Popup Modal Only</option>
+              <option value="notification" {% if ad.display_type == 'notification' %}selected{% endif %}>Notification Only</option>
+              <option value="banner" {% if ad.display_type == 'banner' %}selected{% endif %}>Top Announcement Banner</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+              <i class="fa-solid fa-palette" style="color: #06b6d4;"></i> Badge Color
+            </label>
+            <select name="badge_color" id="formBadgeColor" class="form-control" style="width: 100%; padding: 0.7rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+              <option value="gold" {% if ad.badge_color == 'gold' or not ad %}selected{% endif %}>Gold / Amber (Hot Offer)</option>
+              <option value="cyan" {% if ad.badge_color == 'cyan' %}selected{% endif %}>Cyan / Teal (Tech Feature)</option>
+              <option value="emerald" {% if ad.badge_color == 'emerald' %}selected{% endif %}>Emerald Green (Discount / Verified)</option>
+              <option value="purple" {% if ad.badge_color == 'purple' %}selected{% endif %}>Purple / Violet (Premium)</option>
+              <option value="danger" {% if ad.badge_color == 'danger' %}selected{% endif %}>Red (Urgent / Expiring)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Badge Text -->
+        <div style="margin-bottom: 1.25rem;">
+          <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+            <i class="fa-solid fa-tag" style="color: #06b6d4;"></i> Badge Pill Text
+          </label>
+          <input type="text" name="badge_text" id="formBadgeText" value="{{ ad.badge_text|default:'SPECIAL OFFER' }}" class="form-control" placeholder="e.g. SPONSORED, 50% OFF, LIMITED OFFER, NEW" style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+        </div>
+
+        <!-- Banner Image & Direct Link -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+          <div>
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+              <i class="fa-solid fa-image" style="color: #06b6d4;"></i> Upload Banner Image
+            </label>
+            <input type="file" name="image" id="formImageFile" accept="image/*" class="form-control" style="width: 100%; padding: 0.5rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #94a3b8;">
+            {% if ad.image %}
+              <small style="color: #64748b; font-size: 0.72rem;">Current: {{ ad.image.url }}</small>
+            {% endif %}
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+              <i class="fa-solid fa-link" style="color: #06b6d4;"></i> Or Image URL (Unsplash / CDN)
+            </label>
+            <input type="url" name="image_url_fallback" id="formImageUrlFallback" value="{{ ad.image_url_fallback|default:'' }}" class="form-control" placeholder="https://images.unsplash.com/..." style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+          </div>
+        </div>
+
+        <!-- Call to Action (CTA) Text & Destination URL -->
+        <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 1rem; margin-bottom: 1.25rem;">
+          <div>
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+              <i class="fa-solid fa-mouse-pointer" style="color: #06b6d4;"></i> CTA Button Text *
+            </label>
+            <input type="text" name="cta_text" id="formCtaText" required value="{{ ad.cta_text|default:'Claim Offer' }}" class="form-control" placeholder="e.g. Claim 50% Off, Enroll Now" style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+              <i class="fa-solid fa-arrow-up-right-from-square" style="color: #06b6d4;"></i> Destination URL *
+            </label>
+            <input type="text" name="cta_url" id="formCtaUrl" required value="{{ ad.cta_url|default:'/trainers/' }}" class="form-control" placeholder="e.g. /trainers/, /courses/, or external URL" style="width: 100%; padding: 0.7rem 0.9rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+          </div>
+        </div>
+
+        <!-- Targeting: Audience & Page Target -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+          <div>
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+              <i class="fa-solid fa-users" style="color: #06b6d4;"></i> Target Audience
+            </label>
+            <select name="target_audience" class="form-control" style="width: 100%; padding: 0.7rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+              <option value="all" {% if ad.target_audience == 'all' or not ad %}selected{% endif %}>All Users &amp; Guests</option>
+              <option value="authenticated" {% if ad.target_audience == 'authenticated' %}selected{% endif %}>Logged-in Candidates Only</option>
+              <option value="guests" {% if ad.target_audience == 'guests' %}selected{% endif %}>Guests / Unregistered Only</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+              <i class="fa-solid fa-compass" style="color: #06b6d4;"></i> Page Placement
+            </label>
+            <select name="page_target" class="form-control" style="width: 100%; padding: 0.7rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+              <option value="all" {% if ad.page_target == 'all' or not ad %}selected{% endif %}>All Platform Pages</option>
+              <option value="home" {% if ad.page_target == 'home' %}selected{% endif %}>Home Page Only</option>
+              <option value="dashboard" {% if ad.page_target == 'dashboard' %}selected{% endif %}>Student Dashboard Only</option>
+              <option value="interview" {% if ad.page_target == 'interview' %}selected{% endif %}>Interview Setup Only</option>
+              <option value="trainers" {% if ad.page_target == 'trainers' %}selected{% endif %}>Trainers Directory Only</option>
+              <option value="resumes" {% if ad.page_target == 'resumes' %}selected{% endif %}>Resume Builder Only</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Priority & Popup Delay -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+          <div>
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+              Priority (Higher = Display First)
+            </label>
+            <input type="number" name="priority" value="{{ ad.priority|default:1 }}" min="1" max="100" class="form-control" style="width: 100%; padding: 0.7rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem;">
+              Popup Delay (Seconds)
+            </label>
+            <input type="number" name="popup_delay_seconds" value="{{ ad.popup_delay_seconds|default:2 }}" min="0" max="60" class="form-control" style="width: 100%; padding: 0.7rem; background: #070a14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff;">
+          </div>
+        </div>
+
+        <!-- Checkboxes -->
+        <div style="background: #070a14; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 1rem; margin-bottom: 2rem; display: flex; flex-direction: column; gap: 0.75rem;">
+          
+          <label style="display: flex; align-items: center; gap: 0.6rem; font-size: 0.86rem; color: #fff; cursor: pointer;">
+            <input type="checkbox" name="is_active" value="1" {% if ad.is_active or not ad %}checked{% endif %}>
+            <strong>Enable Immediately (Active)</strong>
+          </label>
+
+          <label style="display: flex; align-items: center; gap: 0.6rem; font-size: 0.86rem; color: #cbd5e1; cursor: pointer;">
+            <input type="checkbox" name="show_once_per_session" value="1" {% if ad.show_once_per_session or not ad %}checked{% endif %}>
+            <span>Show once per user session (Recommended to prevent continuous interruptions)</span>
+          </label>
+
+          <label style="display: flex; align-items: center; gap: 0.6rem; font-size: 0.86rem; color: #cbd5e1; cursor: pointer;">
+            <input type="checkbox" name="open_in_new_tab" value="1" {% if ad.open_in_new_tab %}checked{% endif %}>
+            <span>Open destination link in new browser tab</span>
+          </label>
+
+          <label style="display: flex; align-items: center; gap: 0.6rem; font-size: 0.86rem; color: #fcd34d; cursor: pointer;">
+            <input type="checkbox" name="broadcast_to_notifications" value="1" {% if not ad or ad.broadcast_to_notifications %}checked{% endif %}>
+            <span><strong><i class="fa-solid fa-paper-plane"></i> Broadcast announcement notification to all candidates upon save</strong></span>
+          </label>
+
+        </div>
+
+        <!-- Submit & Cancel -->
+        <div style="display: flex; gap: 1rem; justify-content: flex-end; align-items: center;">
+          <a href="{% url 'mainadmin_ads' %}" class="btn btn-outline" style="padding: 0.65rem 1.4rem;">
+            Cancel
+          </a>
+          <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; font-weight: 700; padding: 0.65rem 1.75rem;">
+            <i class="fa-solid fa-check-circle"></i> Save &amp; Publish Advertisement
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- RIGHT: Live Visual Simulator / Preview -->
+    <div>
+      <div style="position: sticky; top: 2rem;">
+        
+        <div style="margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between;">
+          <h3 style="font-size: 1.1rem; font-weight: 700; color: #fff; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-eye" style="color: #06b6d4;"></i> Live Visual Simulator
+          </h3>
+          <span style="font-size: 0.74rem; background: rgba(6, 182, 212, 0.15); color: #22d3ee; padding: 0.2rem 0.5rem; border-radius: 4px;">
+            Real-time User Preview
+          </span>
+        </div>
+
+        <!-- Preview 1: Popup Modal -->
+        <div style="margin-bottom: 1.5rem;">
+          <span style="display: block; font-size: 0.75rem; text-transform: uppercase; color: #94a3b8; font-weight: 600; margin-bottom: 0.5rem;">
+            1. Popup Modal Appearance:
+          </span>
+
+          <div id="simPopupCard" style="background: #0d1226; border: 1px solid rgba(255, 255, 255, 0.12); border-top: 4px solid #f59e0b; border-radius: 16px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.5);">
+            <div id="simBannerWrapper" style="width: 100%; height: 160px; background: #070a14; position: relative; overflow: hidden;">
+              <img id="simBannerImg" src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=600&q=80" alt="Preview Banner" style="width: 100%; height: 100%; object-fit: cover;">
+              <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13, 18, 38, 0.1) 0%, rgba(13, 18, 38, 0.95) 100%);"></div>
+              <span id="simBadgePill" style="position: absolute; bottom: 12px; left: 16px; background: rgba(245, 158, 11, 0.2); color: #f59e0b; border: 1px solid #f59e0b; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; padding: 0.2rem 0.55rem; border-radius: 9999px;">
+                <i class="fa-solid fa-bolt"></i> SPECIAL OFFER
+              </span>
+            </div>
+
+            <div style="padding: 1.25rem;">
+              <h4 id="simTitle" style="color: #fff; font-size: 1.15rem; font-weight: 800; margin: 0 0 0.35rem; line-height: 1.3;">
+                50% OFF 1-on-1 FAANG Mock Interviews!
+              </h4>
+              <div id="simSubtitle" style="font-size: 0.85rem; font-weight: 600; color: #f59e0b; margin-bottom: 0.5rem;">
+                Limited Career Sprint Offer
+              </div>
+              <p id="simDesc" style="color: #94a3b8; font-size: 0.82rem; line-height: 1.5; margin-bottom: 1rem;">
+                Get personalized guidance, system design feedback, and code reviews directly from Google &amp; Meta staff mentors.
+              </p>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.75rem; color: #64748b;">Dismiss</span>
+                <span id="simCtaBtn" class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; font-weight: 700; padding: 0.45rem 1rem; font-size: 0.82rem;">
+                  Claim Offer &rarr;
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview 2: Notification Center Item -->
+        <div>
+          <span style="display: block; font-size: 0.75rem; text-transform: uppercase; color: #94a3b8; font-weight: 600; margin-bottom: 0.5rem;">
+            2. In-App Notification Center Appearance:
+          </span>
+
+          <div style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(13, 18, 38, 0.95)); border: 1px solid rgba(245, 158, 11, 0.3); border-left: 4px solid #f59e0b; border-radius: 12px; padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
+            <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
+              <div style="width: 36px; height: 36px; border-radius: 50%; background: rgba(245, 158, 11, 0.2); display: flex; align-items: center; justify-content: center; color: #f59e0b; font-size: 1rem; flex-shrink: 0;">
+                <i class="fa-solid fa-bullhorn"></i>
+              </div>
+              <div>
+                <div style="font-size: 0.88rem; font-weight: 700; color: #fff; margin-bottom: 0.15rem;" id="simNotifTitle">
+                  📢 SPECIAL OFFER: 50% OFF 1-on-1 FAANG Mock Interviews!
+                </div>
+                <div style="font-size: 0.78rem; color: #94a3b8; line-height: 1.4;" id="simNotifMsg">
+                  Limited Career Sprint Offer
+                </div>
+              </div>
+            </div>
+            <span class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; font-size: 0.75rem; padding: 0.35rem 0.75rem; flex-shrink: 0; font-weight: 600;">
+              Claim Offer &rarr;
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// Live Visual Simulator synchronization
+const colorMap = {
+  'gold': '#f59e0b',
+  'cyan': '#06b6d4',
+  'emerald': '#10b981',
+  'purple': '#8b5cf6',
+  'danger': '#ef4444'
+};
+
+function updateSim() {
+  const title = document.getElementById('formTitle').value.trim() || 'Your Ad Headline';
+  const sub = document.getElementById('formSubtitle').value.trim() || '';
+  const desc = document.getElementById('formContent').value.trim() || 'Your advertisement copy and details will render here.';
+  const badgeText = document.getElementById('formBadgeText').value.trim() || 'SPECIAL OFFER';
+  const ctaText = document.getElementById('formCtaText').value.trim() || 'Claim Offer';
+  const badgeColor = document.getElementById('formBadgeColor').value || 'gold';
+  const hex = colorMap[badgeColor] || '#f59e0b';
+  const imgUrl = document.getElementById('formImageUrlFallback').value.trim();
+
+  document.getElementById('simTitle').textContent = title;
+  document.getElementById('simSubtitle').textContent = sub;
+  document.getElementById('simSubtitle').style.color = hex;
+  document.getElementById('simDesc').textContent = desc;
+  document.getElementById('simCtaBtn').textContent = ctaText + ' →';
+  document.getElementById('simBadgePill').innerHTML = '<i class="fa-solid fa-bolt"></i> ' + badgeText;
+  document.getElementById('simBadgePill').style.color = hex;
+  document.getElementById('simBadgePill').style.borderColor = hex;
+  document.getElementById('simPopupCard').style.borderTopColor = hex;
+
+  document.getElementById('simNotifTitle').textContent = '📢 ' + badgeText + ': ' + title;
+  document.getElementById('simNotifMsg').textContent = sub || desc.substring(0, 100);
+
+  if (imgUrl) {
+    document.getElementById('simBannerImg').src = imgUrl;
+  }
+}
+
+['formTitle', 'formSubtitle', 'formContent', 'formBadgeText', 'formCtaText', 'formBadgeColor', 'formImageUrlFallback'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener('input', updateSim);
+    el.addEventListener('change', updateSim);
+  }
+});
+
+// Initial run
+updateSim();
+</script>
+{% endblock %}

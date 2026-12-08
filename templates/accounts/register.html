@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% block title %}Create Your Account - {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+  <div class="container" style="max-width: 780px;">
+    <div class="card" style="padding: 2.75rem;">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <div class="brand-icon" style="margin: 0 auto 1rem; width: 48px; height: 48px; font-size: 1.4rem;">
+          <i class="fa-solid fa-user-plus"></i>
+        </div>
+        <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Join DeviX Platform</h1>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">
+          Create your free candidate account to unlock AI voice mock interviews and performance tracking.
+        </p>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">
+            {% for error in form.non_field_errors %}
+              <p>{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="grid-2">
+          <!-- Full Name -->
+          <div class="form-group">
+            <label class="form-label">Full Name <span style="color: var(--danger);">*</span></label>
+            {{ form.full_name }}
+            {% if form.full_name.errors %}
+              <div class="form-text" style="color: var(--danger);">{{ form.full_name.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Email Address -->
+          <div class="form-group">
+            <label class="form-label">Email Address <span style="color: var(--danger);">*</span></label>
+            {{ form.email }}
+            {% if form.email.errors %}
+              <div class="form-text" style="color: var(--danger);">{{ form.email.errors.0 }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Role -->
+          <div class="form-group">
+            <label class="form-label">Current Role <span style="color: var(--danger);">*</span></label>
+            {{ form.role }}
+            {% if form.role.errors %}
+              <div class="form-text" style="color: var(--danger);">{{ form.role.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Mobile Number -->
+          <div class="form-group">
+            <label class="form-label">Mobile Number</label>
+            {{ form.mobile_number }}
+            {% if form.mobile_number.errors %}
+              <div class="form-text" style="color: var(--danger);">{{ form.mobile_number.errors.0 }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Education Level -->
+          <div class="form-group">
+            <label class="form-label">Highest Education Level <span style="color: var(--danger);">*</span></label>
+            {{ form.education_level }}
+            {% if form.education_level.errors %}
+              <div class="form-text" style="color: var(--danger);">{{ form.education_level.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <!-- College or Organization -->
+          <div class="form-group">
+            <label class="form-label">College / University or Company</label>
+            {{ form.college_or_organization }}
+            {% if form.college_or_organization.errors %}
+              <div class="form-text" style="color: var(--danger);">{{ form.college_or_organization.errors.0 }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Experience Level -->
+          <div class="form-group">
+            <label class="form-label">Experience Level <span style="color: var(--danger);">*</span></label>
+            {{ form.experience_level }}
+            {% if form.experience_level.errors %}
+              <div class="form-text" style="color: var(--danger);">{{ form.experience_level.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Preferred Interview Category -->
+          <div class="form-group">
+            <label class="form-label">Primary Interview Category <span style="color: var(--danger);">*</span></label>
+            {{ form.interview_category }}
+            {% if form.interview_category.errors %}
+              <div class="form-text" style="color: var(--danger);">{{ form.interview_category.errors.0 }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Address or City -->
+          <div class="form-group">
+            <label class="form-label">Address or City</label>
+            {{ form.address_city }}
+            {% if form.address_city.errors %}
+              <div class="form-text" style="color: var(--danger);">{{ form.address_city.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Profile Picture -->
+          <div class="form-group">
+            <label class="form-label">Profile Picture (Optional)</label>
+            {{ form.profile_picture }}
+            <div class="form-text">JPG, PNG, or WEBP up to 3MB.</div>
+            {% if form.profile_picture.errors %}
+              <div class="form-text" style="color: var(--danger);">{{ form.profile_picture.errors.0 }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 0.5rem;">
+          <!-- Password -->
+          <div class="form-group">
+            <label class="form-label">Password <span style="color: var(--danger);">*</span></label>
+            {{ form.password }}
+            <div class="form-text">Min 12 characters, uppercase, lowercase, digit, & special character.</div>
+            {% if form.password.errors %}
+              <div class="form-text" style="color: var(--danger);">{{ form.password.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="form-group">
+            <label class="form-label">Confirm Password <span style="color: var(--danger);">*</span></label>
+            {{ form.confirm_password }}
+            {% if form.confirm_password.errors %}
+              <div class="form-text" style="color: var(--danger);">{{ form.confirm_password.errors.0 }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Terms and Privacy Consent -->
+        <div style="margin: 1.5rem 0 2rem; display: flex; align-items: flex-start; gap: 0.75rem;">
+          <input type="checkbox" name="terms_consent" id="id_terms_consent" required style="margin-top: 4px;">
+          <label for="id_terms_consent" style="font-size: 0.88rem; color: var(--text-secondary); cursor: pointer;">
+            I agree to the <a href="{% url 'terms' %}" target="_blank" style="color: var(--secondary);">Terms of Service</a> and <a href="{% url 'privacy' %}" target="_blank" style="color: var(--secondary);">Privacy Policy</a>, and understand that simulated interview outcomes are educational benchmarks.
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+          <i class="fa-solid fa-user-check"></i> Complete Registration & Start
+        </button>
+
+        <p style="text-align: center; margin-top: 1.5rem; font-size: 0.92rem; color: var(--text-muted);">
+          Already have an account? <a href="{% url 'login' %}" style="color: var(--primary); font-weight: 600; text-decoration: none;">Log In Here</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

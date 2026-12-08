@@ -1,0 +1,60 @@
+{% extends 'mainadmin/admin_base.html' %}
+{% block title %}Interview Management - DeviX Control{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+  <div>
+    <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 0.25rem;">Interview Sessions Oversight</h1>
+    <p style="color: var(--text-muted); font-size: 0.92rem;">Audit candidate mock interview transcripts, scores, and evaluations.</p>
+  </div>
+</div>
+
+<!-- Sessions Table -->
+<div class="card" style="padding: 0; overflow-x: auto;">
+  <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: left;">
+    <thead>
+      <tr style="background: var(--bg-secondary); border-bottom: 1px solid var(--border); color: var(--text-muted);">
+        <th style="padding: 1rem 1.25rem;">ID</th>
+        <th style="padding: 1rem 1.25rem;">Candidate</th>
+        <th style="padding: 1rem 1.25rem;">Role Track</th>
+        <th style="padding: 1rem 1.25rem;">Difficulty</th>
+        <th style="padding: 1rem 1.25rem;">Duration</th>
+        <th style="padding: 1rem 1.25rem;">Score</th>
+        <th style="padding: 1rem 1.25rem;">Status</th>
+        <th style="padding: 1rem 1.25rem; text-align: right;">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in sessions %}
+        <tr style="border-bottom: 1px solid var(--border);">
+          <td style="padding: 1rem 1.25rem; font-weight: 700;">#{{ s.id }}</td>
+          <td style="padding: 1rem 1.25rem;">
+            <strong>{{ s.user.full_name }}</strong>
+            <span style="display: block; font-size: 0.78rem; color: var(--text-muted);">{{ s.user.email }}</span>
+          </td>
+          <td style="padding: 1rem 1.25rem;">{{ s.configuration.job_role.name }}</td>
+          <td style="padding: 1rem 1.25rem; text-transform: capitalize;">{{ s.configuration.difficulty }}</td>
+          <td style="padding: 1rem 1.25rem; color: var(--text-muted);">{{ s.duration_display }}</td>
+          <td style="padding: 1rem 1.25rem;">
+            <strong style="color: {% if s.total_score >= 70 %}var(--success){% elif s.total_score >= 50 %}var(--secondary){% else %}var(--gold){% endif %};">
+              {{ s.total_score|floatformat:1 }}%
+            </strong>
+          </td>
+          <td style="padding: 1rem 1.25rem;">
+            <span class="role-badge" style="font-size: 0.72rem;">{{ s.get_status_display }}</span>
+          </td>
+          <td style="padding: 1rem 1.25rem; text-align: right;">
+            <a href="{% url 'interview_report' s.id %}" class="btn btn-outline btn-sm" target="_blank">
+              Inspect Report &rarr;
+            </a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="8" style="padding: 2.5rem; text-align: center; color: var(--text-muted);">No interview sessions found.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
