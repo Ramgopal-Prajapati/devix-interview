@@ -7,7 +7,7 @@ Tagline: "Prepare for Your Career. Start Today."
 import os
 import secrets
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs, unquote
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -128,16 +128,25 @@ WSGI_APPLICATION = 'devix_project.wsgi.application'
 DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
 if DATABASE_URL:
     _parsed_db = urlparse(DATABASE_URL)
+    _db_query = parse_qs(_parsed_db.query)
+    _db_options = {}
+    if 'sslmode' in _db_query and _db_query['sslmode']:
+        _db_options['sslmode'] = _db_query['sslmode'][0]
+    elif os.getenv('DB_SSL_REQUIRE', 'False').lower() == 'true':
+        _db_options['sslmode'] = 'require'
+    elif IS_RENDER:
+        _db_options['sslmode'] = 'prefer'
+
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
-            'NAME': _parsed_db.path.lstrip('/'),
-            'USER': _parsed_db.username or '',
-            'PASSWORD': _parsed_db.password or '',
+            'NAME': unquote(_parsed_db.path.lstrip('/')),
+            'USER': unquote(_parsed_db.username or ''),
+            'PASSWORD': unquote(_parsed_db.password or ''),
             'HOST': _parsed_db.hostname or 'localhost',
             'PORT': str(_parsed_db.port or 5432),
             'CONN_MAX_AGE': 600,
-            'OPTIONS': {'sslmode': 'require'} if IS_RENDER or os.getenv('DB_SSL_REQUIRE', 'False').lower() == 'true' else {},
+            'OPTIONS': _db_options,
         }
     }
 else:
@@ -247,6 +256,33 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # Email settings
 EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'DeviX Platform <noreply@devix.interview>')
+
+# Production Console Logging (ensures tracebacks appear in Render Logs when DEBUG=False)
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': 'INFO',
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console'],
+            'level': os.getenv('DJANGO_LOG_LEVEL', 'INFO'),
+            'propagate': False,
+        },
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+    },
+}
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
